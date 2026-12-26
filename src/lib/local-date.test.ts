@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localDateKey } from "./local-date";
+import { getLocalWeekDateKeys, localDateKey, localDateFromKey, shiftLocalDateKey } from "./local-date";
 
 describe("localDateKey", () => {
   it("formats the local calendar date without UTC truncation", () => {
@@ -8,5 +8,23 @@ describe("localDateKey", () => {
 
   it("pads month and day", () => {
     expect(localDateKey(new Date(2026, 2, 4, 12))).toBe("2026-03-04");
+  });
+});
+
+describe("local date browsing", () => {
+  it("returns a Sunday through Saturday week across month boundaries", () => {
+    expect(getLocalWeekDateKeys("2026-08-01")).toEqual([
+      "2026-07-26", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-01",
+    ]);
+  });
+
+  it("shifts local dates across year boundaries without UTC truncation", () => {
+    expect(shiftLocalDateKey("2026-12-31", 1)).toBe("2027-01-01");
+    expect(shiftLocalDateKey("2027-01-01", -1)).toBe("2026-12-31");
+  });
+
+  it("rejects invalid calendar dates", () => {
+    expect(localDateFromKey("2026-02-30")).toBeNull();
+    expect(localDateFromKey("2026-2-03")).toBeNull();
   });
 });

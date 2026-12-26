@@ -1,14 +1,14 @@
 # ARCHITECTURE — Routine Log PWA
 
 ## 1. Current single-user implementation and future services
-Routine Log currently has no active authentication, session, protected route, database, or storage client. The app opens directly at `/`. The short daily memo is stored in browser local storage using a local-date key. Do not place videos or credentials in local storage.
+Routine Log currently has no active authentication, session, protected route, database, or storage client. The app opens directly at `/`. The dated memo, daily routines, recurrence rule versions, and deletion exceptions are stored in browser local storage. Do not place videos or credentials in local storage.
 
 Authentication and a shared backend are deferred until a secure access strategy is approved. The proposals below describe a future architecture only; do not connect the active UI to them or make database/storage data public.
 
 | Area | Proposal |
 |---|---|
 | App | Next.js App Router, TypeScript, Tailwind CSS |
-| Local text state | Browser local storage, per-browser profile, explicit no-sync copy |
+| Local single-user state | Browser local storage, per-browser profile; daily routines and recurrence records are date keyed and do not sync. The no-sync boundary is documented here, not shown as extra Home copy. |
 | Future auth/database/storage | Supabase Auth (email/password), PostgreSQL + RLS, private Storage; deferred |
 | PWA | Web App Manifest, Service Worker, HTTPS |
 | Web deployment | Vercel |
@@ -72,7 +72,9 @@ Future URLs and route groups may change when authentication is approved. Current
 
 ## 3. Separation of responsibilities
 - UI: form validation, date selection, lists, video selection/preview, progress status. No secrets or FFmpeg server privileges.
-- Current local state: store the dated diary memo in local storage only. Do not send it to a server or include it in service-worker caches.
+- Current local state: store the dated diary memo, routine rows, recurrence versions, and deletion tombstones in local storage. Do not send them to a server or include them in service-worker caches.
+- Recurrence generation uses a deterministic occurrence key for a series ID and local date. Deletion tombstones prevent a later date lookup from recreating a user-deleted occurrence. Storage writes are per-record keys to avoid replacing an entire database snapshot.
+- Success is not a client-settable local state. Phase 2 exposes pending and failed only; success requires a future private upload and server validation transaction.
 - Server layer: session/input/ownership validation, date occurrence generation, transactional status changes/recurrence scope/order changes, signed URLs, and job requests.
 - DB: unique keys/foreign keys/constraints, RLS, transactions, job/version state.
 - Worker: retrieve job by server-authenticated `job_id`, download from storage, run ffprobe/FFmpeg, write normalized file, conditionally apply completion, and handle failures/cleanup.

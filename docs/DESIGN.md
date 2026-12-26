@@ -40,7 +40,8 @@ Use black text on the sky-blue accent. Build the graph pattern from thin, low-co
 | Pixel icon | Original small grid artwork with crisp edges; do not trace source-service icons |
 | Miniroom scene | Supplied cozy isometric pixel-art room; central visual identity on Home; preserve the 2:1 background aspect ratio at every viewport |
 | Room layers | Use separate PNG sprites for room background, furniture, decor, character, and speech bubble. Each layer has independent percentage position, width/scale, and z-index. Keep crisp pixel edges with pixelated image rendering. |
-| Local memo | Clearly label that its contents stay in this browser and are not sent to a server |
+| Weekly routine board | Seven compact date buttons with week navigation, a visible today marker, selected-date fill, chronological routine rows, and an always-available add action |
+| Local memo and routines | Persist locally by date; keep storage-location text out of the Home screen |
 | Empty state | Brief Korean explanation without claiming that routine or video features already work |
 
 ## 5. Screens
@@ -48,11 +49,13 @@ Use black text on the sky-blue accent. Build the graph pattern from thin, low-co
 ### 5.1 Home / diary
 
 - The app opens directly to Home at `/`.
-- Show the local date, a Sunday–Saturday week strip, an empty routine area, and a short diary memo.
+- Show a navigable Sunday–Saturday week strip, a compact date-specific routine list, and a short diary memo.
 - Feature the layered miniroom and original character above the weekly strip. Keep the room non-interactive until room customization is approved.
 - Do not surround the room with an extra card, title, caption, or decorative copy. Keep memo input and local persistence while omitting storage-location copy from the active UI.
 - Store memo text in browser local storage by local calendar date. Do not send it through a network request or cache it in the service worker.
-- Keep the empty routine state clear while routine CRUD remains a later phase.
+- Keep an explicit empty state and compact add action for dates with no routines.
+- Use native compact retro dialogs for routine edit, recurrence scope, status, and deletion confirmation.
+- Keep the success status unavailable until Phase 3 video validation and private storage are implemented.
 
 ### 5.2 Calendar
 

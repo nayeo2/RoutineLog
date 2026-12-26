@@ -25,10 +25,10 @@ export const ROOM_SPRITE_ASSETS: RoomSpriteAsset[] = [
     id: "laptop",
     src: "/assets/miniroom/laptop.png",
     alt: "미니룸 바닥에 놓인 픽셀 아트 노트북",
-    left: 9,
+    left: 34,
     top: 39,
     width: 25,
-    scale: 1,
+    scale: 0.25,
     zIndex: 1,
   },
   {

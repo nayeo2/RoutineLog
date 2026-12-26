@@ -20,21 +20,24 @@ All checkboxes below start unchecked. Writing documentation does not mean app de
 
 **Completion criteria:** Home opens directly; the compact three-tab UI works at 320–480px without horizontal overflow; dated memo text persists locally after reload and is never sent to a server. Verify installability and offline behavior on real devices.
 
-**Phase 1 implementation status:** The active app is single-user and stores only the dated memo in browser local storage. Authentication code was removed from the active tree and remains in Git history. The profile/RLS migration remains private and disconnected. Routine CRUD and video persistence are not implemented. The Home screen uses the approved graph-paper and binder direction with an original layered miniroom. Chrome checks confirmed no horizontal overflow at the listed mobile widths; actual-device PWA checks remain pending.
+**Phase 1 completion record:** The app was initialized as an authentication-free PWA with date-keyed local memo storage, Galmuri14, and the approved graph-paper mini-homepage design. Phase 2 now adds local routine data and date-specific recurrence management. Authentication and the profile/RLS migration remain disconnected; video persistence remains deferred to Phase 3. Actual-device PWA installation/offline checks remain pending.
 
-**Deployment note:** Local `main` is ahead of the available `origin/main` ref; UI changes are not on GitHub. A GitHub-connected deployment will continue serving an older revision until an approved push/deploy occurs. The service worker uses network-first navigation, clears older `routine-log-shell-*` caches on activation, and checks `/sw.js` without the browser HTTP cache. Chrome viewport screenshots are saved in `artifacts/mobile-review/`.
+**Git delivery:** Follow the authorized delivery workflow in AGENTS.md after all Phase 2 checks pass. Never force-push. Chrome viewport screenshots are kept locally in `artifacts/mobile-review/` and are excluded from the implementation commit.
 
 ## Phase 2. Dates, recurrence, and routine CRUD (priority 1)
-- [ ] `daily_routines`, `recurring_routines`, RLS, uniqueness/migrations (F04, F05)
-- [ ] Home today date/weekly calendar, date selection lookup (F06, F07)
-- [ ] Routine list/time sorting (F08, F09)
-- [ ] 24-hour selection/title/weekday form and CRUD (F10, F11, F12, F13)
-- [ ] Generate missing recurrence occurrences per date; prevent duplicate concurrent requests (F14)
-- [ ] Default pending, success/failure selection UI, save failure reason/change state (F15, F16, F17; actual success confirmation in Phase 3)
-- [ ] Data foundation and minimum confirmation for single/future deletion (partial F27, F37)
-- [ ] Basic empty/loading/error/past edit/recurrence deletion exception UI (related to F38)
+- [x] Local daily-routine and recurrence rule model keyed by independent local-storage records (F04, F05); Supabase/RLS remains disconnected under the single-user decision
+- [x] Home weekly calendar, selected/today markers, previous/next week navigation, and date lookup (F06, F07)
+- [x] Chronological routine rows with stable tie-breaks (F08, F09)
+- [x] 24-hour hour/minute selection, trimmed title validation, weekday recurrence, create/edit/delete dialogs (F10, F11, F12, F13)
+- [x] Date-specific recurrence materialization with deterministic per-series/per-date IDs and repeat-lookup duplicate prevention (F14)
+- [x] Pending/failed status UI, required failure reason, and confirmed reset to pending; success is disabled until Phase 3 video verification (F15, F16 partial, F17)
+- [x] Confirmed single-occurrence deletion tombstones and confirmed deletion from the selected date forward (minimum F27, F37)
+- [x] Empty/error states, past record edits, recurrence exceptions, future deletion, and persistence after reload (related to F38)
+- [x] Verify routine CRUD, recurrence generation/de-duplication, deletion exceptions, and 320/375/390/393/430px layouts in Chrome
 
-**Completion criteria:** Generate recurrences even on dates with ordinary routines. No duplicates on date re-query/concurrent query. A deleted single occurrence does not reappear. Week boundaries/weekday/time sorting, failure reasons, and past edits work. Cannot query/edit another account. Never confirm success without video.
+**Completion criteria:** Met for the current single-user local implementation. Recurrence generation works alongside ordinary routines, repeated date lookups keep one occurrence, and deletion exceptions persist. Week/date navigation, chronological ordering, failure reasons, and past edits are verified. The browser profile is the data boundary. Success remains unavailable until private video validation exists.
+
+**Phase 2 implementation status:** Routine and recurrence data are stored locally and do not sync. Recurring rules use versioned date ranges; each generated date has a deterministic key. Single-date deletion writes a tombstone, while future-range deletion ends all matching rule versions and removes created records from that date onward. The runtime does not set success. No database or public access policy was added.
 
 ## Phase 3. Video verification (priority 1 + dependent validation)
 - [ ] Private staging/routine-videos, ownership-based access/signed URLs and path rules (F36)

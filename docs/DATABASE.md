@@ -8,6 +8,10 @@
 - Enums: `routine_status = pending | success | failed`; `vlog_status = NOT_CREATED | PROCESSING | COMPLETED | FAILED`.
 - The tables/policies below are a proposed implementation schema; Codex must write actual SQL migrations and tests.
 
+### Current single-user Phase 2 mapping
+
+The active Phase 2 UI remains authentication-free and does not connect to Supabase. Daily routine rows, recurrence rule versions, and per-occurrence deletion tombstones are stored under independent browser local-storage keys. Recurring occurrence IDs are deterministic per series ID and routine date so repeat lookups are idempotent in the single browser profile. A client cannot set success; that transition remains reserved for Phase 3 private video validation. The SQL schema and RLS policies below remain a future backend proposal and must not be made public.
+
 ## 2. Data model
 
 ### profiles

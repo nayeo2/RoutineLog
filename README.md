@@ -16,7 +16,7 @@ Open `http://localhost:3000`. The Home diary opens directly. Login and registrat
 
 ## Current data boundary
 
-The short daily memo is stored in this browser's local storage under a local-date key. It is not sent to a server and is not included in the service-worker cache. Routine CRUD and video storage are not implemented yet. Do not store videos or credentials in local storage. Do not expose database or storage access publicly.
+The daily memo and date-specific routine records are stored in this browser's local storage. They are not sent to a server and are not included in the service-worker cache. Recurrence rules and deleted-occurrence exceptions are local as well, and do not sync to another browser or device. Routine success remains unavailable until private video verification is implemented. Do not store videos or credentials in local storage.
 
 The profile schema migration remains available at `supabase/migrations/20261226000100_initial_profiles.sql`. It keeps row-level security enabled and is not used by the active single-user UI. `.env.example` remains for future backend work; current UI code does not read Supabase environment variables.
 
@@ -24,7 +24,9 @@ The profile schema migration remains available at `supabase/migrations/202612260
 
 The UI uses the official Galmuri v2.40.4 `Galmuri14.woff2` WOFF2 file locally. The upstream copyright notice and full SIL Open Font License 1.1 text are included at `public/licenses/Galmuri-OFL-1.1.txt`.
 
-The miniroom uses the supplied PNG room background, laptop, and character as independent layers. Additional furniture and decor can be added without changing the renderer. Each sprite can be positioned, scaled, and stacked independently; room customization is not implemented. See `docs/DESIGN.md` for the sprite handoff specifications.
+The miniroom uses the supplied PNG room background, laptop, and character as independent layers. Each sprite can be positioned, scaled, and stacked independently; room customization is not implemented. See `docs/DESIGN.md` for the sprite handoff specifications.
+
+Phase 2 provides a local weekly routine list, one-time and recurring routine dialogs, failure status/reasons, and single/future deletion scopes. A routine cannot be marked successful without verified video storage.
 
 Upstream release: <https://github.com/quiple/galmuri/releases/tag/v2.40.4>
 

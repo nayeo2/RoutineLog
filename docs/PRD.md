@@ -60,7 +60,7 @@ Privacy, date consistency, PWA installation, error handling, and accessibility r
 
 ## 2. Current single-user mode and deferred authentication
 - Open the Home diary directly at `/`. There is no start, login, registration, logout, session, or protected-route flow in the active UI.
-- Store the current short diary memo in browser local storage, keyed by the user's local calendar date. Explain that it stays in that browser and is not synced.
+- Store the dated memo and Phase 2 routine/rule records in this browser's local storage. They do not sync between devices; keep that storage detail in technical documentation rather than extra Home copy. Keep videos out of local storage.
 - Do not store video content in local storage. Video verification remains unimplemented until a private storage and secure backend strategy is established.
 - Preserve the existing email/password Supabase implementation in Git history. Reintroduce authentication and multi-user features only in a later approved phase.
 - Keep database RLS enabled. Do not create public policies or public storage access as a shortcut for the current single-user mode.
@@ -71,6 +71,7 @@ Privacy, date consistency, PWA installation, error handling, and accessibility r
 - Visually distinguish today from the selected date: outline/marker for today, sky-blue fill for selection. Select today initially.
 - Tapping a date loads routines for that date. Previous/next week navigation is a suggested feature and should be included for date browsing convenience.
 - Allow past/future lookup. For a date, generate only missing recurring occurrences (also generate them when ordinary routines already exist).
+- In single-user mode, materialize a recurrence occurrence under a deterministic series ID and local-date key, and keep a suppression tombstone when one occurrence is deleted. A date lookup must be idempotent.
 
 ### 3.2 Routine list
 - Sort by ascending time; use creation order/ID as a stable tie-breaker for equal times.
@@ -93,6 +94,7 @@ Privacy, date consistency, PWA installation, error handling, and accessibility r
 ### 3.4 Change status/verification
 - Internal states: `pending`, `success`, `failed`. New routines are `pending`.
 - Status button → choose success/failure. Existing records can also be changed (including reverting to incomplete when needed, with confirmation).
+- Before private video verification exists, keep success unavailable. Permit pending and failed only; a failure requires a saved reason.
 - Success → record with camera or select from gallery → validate length/format → playback preview → `저장하시겠습니까?` → save or record/select again.
 - Maximum one video of 15 seconds. Where the default camera cannot reliably stop recording automatically, validate before upload. For a long video, ask the user to select again; do not trim automatically.
 - Set `success` only after upload, server validation, and normalized storage complete. On permission denial, cancellation, excessive length, or transfer/processing failure, preserve the existing state and allow retry.

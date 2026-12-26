@@ -17,11 +17,12 @@ The user's latest explicit decision takes precedence. Do not resolve conflicts b
 - Font: use locally hosted Galmuri v2.40.4 WOFF2 for Korean and English UI. Include the official SIL Open Font License 1.1 notice and preserve readability on mobile.
 - Mobile first; support widths of 320–480px and safe areas. On desktop, center the same mobile UI. Use compact Diary/Calendar/Profile tabs.
 - RoutineLog is currently a single-user personal app. Open Home directly. Do not show login, registration, logout, session checks, or protected-route redirects. Store current single-user data locally until a secure backend access strategy is approved. Authentication and multi-user support are deferred.
-- States are `pending`, `success`, and `failed`. New routines are `pending`. The server confirms `success` only after video validation and storage. A failure is confirmed after its reason is saved.
+- States are `pending`, `success`, and `failed`. New routines are `pending`. In the current single-user mode, set `success` only after an IndexedDB video write and read-back confirm the Blob and metadata. In a future backend, require server-side validation and storage confirmation. A failure is confirmed after its reason is saved.
 - Dates use the user's local date (default `Asia/Seoul`); start times use 24-hour `HH:mm`. Never derive dates by truncating a UTC date string.
 - Recurring routines must create individual date occurrences, prevent duplicates, preserve deletion exceptions, and retain history.
 - User videos and profile images are stored privately. Verify ownership and apply RLS for all reads and changes. Never include service-role keys, database secrets, or worker secrets in the client.
 - Keep local personal data on the device and explain where it is stored. Keep videos private. Do not disable RLS or introduce unrestricted public database/storage access when a backend is added.
+- Store local video Blobs only in IndexedDB, never localStorage. Browser storage is origin-scoped and best-effort; handle quota errors and never claim cloud backup or cross-device sync.
 - Never fake upload, verification, or merge success. If demo mode exists, label it clearly and keep it separate from production data.
 - Captions/video editing are priority 4 and are not part of the MVP.
 

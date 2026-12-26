@@ -61,7 +61,7 @@ Privacy, date consistency, PWA installation, error handling, and accessibility r
 ## 2. Current single-user mode and deferred authentication
 - Open the Home diary directly at `/`. There is no start, login, registration, logout, session, or protected-route flow in the active UI.
 - Store the dated memo and Phase 2 routine/rule records in this browser's local storage. They do not sync between devices; keep that storage detail in technical documentation rather than extra Home copy. Keep videos out of local storage.
-- Do not store video content in local storage. Video verification remains unimplemented until a private storage and secure backend strategy is established.
+- Do not store video content in localStorage. Store device-local Blobs in IndexedDB for the current single-user mode; videos do not sync or back up. Future Supabase Storage must remain private with ownership checks and RLS.
 - Preserve the existing email/password Supabase implementation in Git history. Reintroduce authentication and multi-user features only in a later approved phase.
 - Keep database RLS enabled. Do not create public policies or public storage access as a shortcut for the current single-user mode.
 
@@ -82,7 +82,7 @@ Privacy, date consistency, PWA installation, error handling, and accessibility r
 
 ### 3.3 Add/edit/delete
 - Use a white mini-homepage diary dialog with thin borders and dotted separators for future editing.
-- Time: 24-hour `HH:mm`. The time-selection UX may take cues from mobile alarm apps, but use an original scroll/input UI. Validate the time.
+- Time: 24-hour `HH:mm`, with new-selection minute choices every 10 minutes (`00`, `10`, `20`, `30`, `40`, `50`). Preserve a saved off-interval minute unchanged while editing; never round it automatically. Validate the stored time.
 - Content: title is required; reject a title that is empty after trimming whitespace.
 - Allow recurrence and multiple weekday selections from Sunday to Saturday. At least one weekday is required when recurrence is enabled. Quick options for every day/weekdays/weekends are optional.
 - One-time add: create a `pending` routine on the selected date. Recurring add: create a recurrence rule starting on the selected date and create an occurrence if the selected date matches a weekday. If not, explain that occurrences start on the next matching date.
@@ -94,12 +94,12 @@ Privacy, date consistency, PWA installation, error handling, and accessibility r
 ### 3.4 Change status/verification
 - Internal states: `pending`, `success`, `failed`. New routines are `pending`.
 - Status button → choose success/failure. Existing records can also be changed (including reverting to incomplete when needed, with confirmation).
-- Before private video verification exists, keep success unavailable. Permit pending and failed only; a failure requires a saved reason.
-- Success → record with camera or select from gallery → validate length/format → playback preview → `저장하시겠습니까?` → save or record/select again.
-- Maximum one video of 15 seconds. Where the default camera cannot reliably stop recording automatically, validate before upload. For a long video, ask the user to select again; do not trim automatically.
-- Set `success` only after upload, server validation, and normalized storage complete. On permission denial, cancellation, excessive length, or transfer/processing failure, preserve the existing state and allow retry.
+- Success → choose camera recording or gallery → validate format and metadata duration → preview → save, record/select again, or cancel.
+- Maximum one video of 15 seconds. MediaRecorder stops at 15 seconds when supported; native camera/file pickers may not expose a duration limit, so validate returned metadata before save. A duration above 15 seconds is rejected without trimming.
+- In the current single-user mode, store the original Blob and metadata in IndexedDB, read it back, then update the routine reference and set `success`. On permission denial, cancellation, unsupported format, excessive length, quota/storage failure, or an unconfirmed write, preserve the prior routine status and video reference.
 - Failure → enter reason → save → set `failed`. A reason is recommended as required; cancellation preserves the existing state.
-- When changing `success` to `failed`/`pending` or replacing a video, invalidate the old video so it cannot remain in the vlog; explain deletion and process it after confirmation.
+- Playback reads the associated IndexedDB Blob. Confirm replacement/deletion; deleting the verification video resets the routine to `pending`. Changing to `failed`/`pending` removes the associated verification video. Routine deletion removes associated videos; a startup reconciliation cleans stale orphan Blobs.
+- Device-local video storage does not sync or back up. Storage is browser-managed and can be evicted or removed with site data. Do not imply cloud privacy controls or durable backup.
 
 ## 4. Calendar
 - Show the current month by default, a Sunday–Saturday grid, and previous/next month navigation. Emphasize today and the selected date.

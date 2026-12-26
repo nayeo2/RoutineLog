@@ -125,6 +125,15 @@ describe("local routine repository", () => {
     expect(repository.resetPending(routine.id).status).toBe("pending");
   });
 
+  it("stores a video reference before allowing success and clears it on later state changes", () => {
+    const repository = createRoutineRepository(new MemoryStorage());
+    const routine = repository.createOneTime("2026-01-02", { title: "산책", scheduledTime: "08:00" });
+    const verified = repository.setVerified(routine.id, "saved-video-1");
+    expect(verified.status).toBe("success");
+    expect(verified.verificationVideoId).toBe("saved-video-1");
+    expect(repository.setFailed(routine.id, "비가 왔어요").verificationVideoId).toBeNull();
+  });
+
   it("validates title, time, weekdays, and date", () => {
     const repository = createRoutineRepository(new MemoryStorage());
     expect(() => repository.createOneTime("2026-02-30", { title: "산책", scheduledTime: "08:00" })).toThrow("invalid-date");

@@ -30,6 +30,12 @@ export function getLocalWeekDateKeys(dateKey: string) {
   });
 }
 
+export function formatMiniroomCounter(dateKey: string) {
+  const date = localDateFromKey(dateKey);
+  if (!date) return null;
+  return { today: `${date.getMonth() + 1}${date.getDate()}`, total: String(date.getFullYear()).padStart(4, "0") };
+}
+
 export function subscribeToLocalDate(onChange: () => void) {
   if (typeof window === "undefined") return () => {};
   const intervalId = window.setInterval(onChange, 60_000);

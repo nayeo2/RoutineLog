@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BottomNav } from "@/components/bottom-nav";
+import { DiaryIndexNav } from "@/components/diary-index-nav";
 
 export function AppShell({ current, title, children }: { current: string; title: string; children: React.ReactNode }) {
   return (
@@ -14,7 +14,7 @@ export function AppShell({ current, title, children }: { current: string; title:
           <div><p className="mini-kicker">나의 미니홈</p><h1>{title}</h1></div>
         </div>
         <div className="binder-body">
-          <BottomNav current={current} />
+          <DiaryIndexNav current={current} />
           <div className="diary-paper">{children}</div>
         </div>
         <footer className="mini-footer"><span>나만의 루틴을 차곡차곡</span><a href="/licenses/Galmuri-OFL-1.1.txt">글꼴 라이선스</a></footer>

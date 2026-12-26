@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { DailyRoutine, RecurrenceRule, Weekday } from "@/lib/local-routines";
+import { getRoutineMinuteOptions } from "@/lib/routine-time";
 
 const weekdayLabels: Array<{ value: Weekday; label: string }> = [
   { value: 0, label: "일" },
@@ -51,6 +52,9 @@ export function RoutineEditor({ routine, recurrenceRule, selectedDate, onSubmit,
   const [weekdays, setWeekdays] = useState<Weekday[]>(recurrenceRule?.weekdays ?? []);
   const [error, setError] = useState("");
   const showWeekdays = (!routine && recurring) || (Boolean(routine?.seriesId) && updateRule);
+  const savedMinute = scheduledTime.slice(3, 5);
+  const intervalMinutes = getRoutineMinuteOptions();
+  const minuteOptions = getRoutineMinuteOptions(savedMinute);
 
   function toggleWeekday(day: Weekday) {
     setWeekdays((current) => current.includes(day) ? current.filter((value) => value !== day) : [...current, day].sort((a, b) => a - b));
@@ -79,7 +83,7 @@ export function RoutineEditor({ routine, recurrenceRule, selectedDate, onSubmit,
       <div className="time-picker">
         <select className="dialog-input time-part" aria-label="시" value={scheduledTime.slice(0, 2)} onChange={(event) => setScheduledTime(event.target.value + ":" + scheduledTime.slice(3, 5))}>{Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, "0")).map((hour) => <option value={hour} key={hour}>{hour}</option>)}</select>
         <span aria-hidden="true">:</span>
-        <select className="dialog-input time-part" aria-label="분" value={scheduledTime.slice(3, 5)} onChange={(event) => setScheduledTime(scheduledTime.slice(0, 2) + ":" + event.target.value)}>{Array.from({ length: 60 }, (_, minute) => String(minute).padStart(2, "0")).map((minute) => <option value={minute} key={minute}>{minute}</option>)}</select>
+        <select className="dialog-input time-part" aria-label="분" value={savedMinute} onChange={(event) => setScheduledTime(scheduledTime.slice(0, 2) + ":" + event.target.value)}>{minuteOptions.map((minute) => <option value={minute} key={minute}>{minute === savedMinute && !intervalMinutes.includes(minute) ? `${minute} (현재)` : minute}</option>)}</select>
       </div>
 
       {!routine && <label className="check-line"><input type="checkbox" checked={recurring} onChange={(event) => { setRecurring(event.target.checked); setError(""); }} /> 매주 반복</label>}

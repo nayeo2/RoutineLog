@@ -5,7 +5,7 @@ import { AppShell } from "@/components/app-shell";
 import { PixelIcon } from "@/components/pixel-icon";
 import { RoutineBoard } from "@/components/routine-board";
 import { RoomScene } from "@/components/room/room-scene";
-import { getLocalTodayKey, subscribeToLocalDate } from "@/lib/local-date";
+import { formatMiniroomCounter, getLocalTodayKey, subscribeToLocalDate } from "@/lib/local-date";
 import { readDailyNote, subscribeDailyNote, writeDailyNote } from "@/lib/local-diary";
 
 const emptyServerDate = () => null;
@@ -21,6 +21,7 @@ export function HomeScreen() {
   const note = useSyncExternalStore(subscribeNote, getNoteSnapshot, emptyServerNote);
 
   if (!todayKey) return <AppShell current="/" title="오늘의 루틴"><p className="page-hint">오늘의 다이어리를 펼치고 있어요.</p></AppShell>;
+  const counter = formatMiniroomCounter(todayKey);
 
   function saveNote(value: string) {
     writeDailyNote(activeKey, value);
@@ -29,6 +30,7 @@ export function HomeScreen() {
   return (
     <AppShell current="/" title="오늘의 루틴">
       <RoomScene />
+      {counter && <div className="miniroom-counter"><span className="miniroom-caption">나의 작은 방</span><p><span>TODAY</span> <strong>{counter.today}</strong><span aria-hidden="true"> | </span><span>TOTAL</span> <strong>{counter.total}</strong></p></div>}
       <RoutineBoard selectedDateKey={selectedDateKey} onSelectedDateChange={setSelectedDateKey} />
 
       <section className="vlog-window" aria-labelledby="vlog-title">

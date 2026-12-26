@@ -10,6 +10,7 @@ export type DailyRoutine = {
   title: string;
   status: RoutineStatus;
   failureReason: string | null;
+  verificationVideoId?: string | null;
   seriesId: string | null;
   recurrenceRuleId: string | null;
   isOverride: boolean;
@@ -152,6 +153,10 @@ export function createRoutineRepository(storage: StorageLike, notify: () => void
     return getAll(routinePrefix, validRoutine).filter((routine) => routine.routineDate === date).sort(compareRoutines);
   }
 
+  function listAll() {
+    return getAll(routinePrefix, validRoutine);
+  }
+
   function getForDate(date: string) {
     ensureDate(date);
     return listForDate(date);
@@ -239,7 +244,7 @@ export function createRoutineRepository(storage: StorageLike, notify: () => void
     const failureReason = reason.trim();
     if (!failureReason) throw new Error("failure-reason-required");
     if (failureReason.length > 500) throw new Error("failure-reason-too-long");
-    const updated = { ...routine, status: "failed" as const, failureReason, updatedAt: new Date().toISOString() };
+    const updated = { ...routine, status: "failed" as const, failureReason, verificationVideoId: null, updatedAt: new Date().toISOString() };
     saveRoutine(updated);
     notify();
     return updated;
@@ -248,10 +253,25 @@ export function createRoutineRepository(storage: StorageLike, notify: () => void
   function resetPending(id: string) {
     const routine = getRoutine(id);
     if (!routine) throw new Error("routine-not-found");
-    const updated = { ...routine, status: "pending" as const, failureReason: null, updatedAt: new Date().toISOString() };
+    const updated = { ...routine, status: "pending" as const, failureReason: null, verificationVideoId: null, updatedAt: new Date().toISOString() };
     saveRoutine(updated);
     notify();
     return updated;
+  }
+
+  function setVerified(id: string, verificationVideoId: string) {
+    const routine = getRoutine(id);
+    if (!routine) throw new Error("routine-not-found");
+    if (!verificationVideoId.trim()) throw new Error("video-required");
+    const updated = { ...routine, status: "success" as const, failureReason: null, verificationVideoId, updatedAt: new Date().toISOString() };
+    saveRoutine(updated);
+    notify();
+    return updated;
+  }
+
+  function listSeriesFrom(seriesId: string, fromDate: string) {
+    assertDateKey(fromDate);
+    return getAll(routinePrefix, validRoutine).filter((routine) => routine.seriesId === seriesId && routine.routineDate >= fromDate);
   }
 
   function deleteOccurrence(id: string) {
@@ -278,7 +298,7 @@ export function createRoutineRepository(storage: StorageLike, notify: () => void
     return removed.length;
   }
 
-  return { ensureDate, listForDate, getForDate, createOneTime, createRecurring, editRoutine, getRuleForRoutine, editRecurrenceFrom, setFailed, resetPending, deleteOccurrence, deleteFutureOccurrences, getAllRules };
+  return { ensureDate, listForDate, listAll, getForDate, createOneTime, createRecurring, editRoutine, getRuleForRoutine, editRecurrenceFrom, setFailed, resetPending, setVerified, listSeriesFrom, deleteOccurrence, deleteFutureOccurrences, getAllRules };
 }
 
 export function getLocalRoutineRepository(): RoutineRepository | null {

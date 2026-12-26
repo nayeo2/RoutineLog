@@ -8,9 +8,13 @@
 - Enums: `routine_status = pending | success | failed`; `vlog_status = NOT_CREATED | PROCESSING | COMPLETED | FAILED`.
 - The tables/policies below are a proposed implementation schema; Codex must write actual SQL migrations and tests.
 
-### Current single-user Phase 2 mapping
+### Current single-user local mapping
 
-The active Phase 2 UI remains authentication-free and does not connect to Supabase. Daily routine rows, recurrence rule versions, and per-occurrence deletion tombstones are stored under independent browser local-storage keys. Recurring occurrence IDs are deterministic per series ID and routine date so repeat lookups are idempotent in the single browser profile. A client cannot set success; that transition remains reserved for Phase 3 private video validation. The SQL schema and RLS policies below remain a future backend proposal and must not be made public.
+The active UI remains authentication-free and does not connect to Supabase. Daily routine rows, recurrence rule versions, deletion tombstones, and dated memos remain in browser localStorage under independent keys. Video Blobs and their metadata are stored in the `routine-log-private-videos` IndexedDB database. The routine record stores only a `verificationVideoId`, never a Blob or Base64 data. A routine is set to `success` only after the IndexedDB write is read back and confirmed. The database schema and RLS policies below remain a future backend proposal; RLS stays enabled and no public storage policy is introduced.
+
+Local video metadata fields are `id`, `routineId`, `date`, `durationSeconds`, `mimeType`, `sizeBytes`, `createdAt`, and `objectKey`. The logical object key is `YYYY-MM-DD/safeRoutineId_uuid.extension`; the extension follows the original MIME container (`mp4`, `mov`, or `webm`). Routine IDs are sanitized only for the key segment; the metadata retains the exact routine ID. The `videos` object store has a non-unique `routineId` index to support replacement and cleanup.
+
+Browser storage is per origin and device profile, not encrypted by this app, not backed up, and not synced. Quota estimates are advisory; writes still handle `QuotaExceededError`. Site-data clearing, private browsing, device loss, or browser eviction can remove local videos. The future Supabase design must use a private bucket, authenticated ownership checks, and RLS-protected metadata; never expose unrestricted public writes.
 
 ## 2. Data model
 

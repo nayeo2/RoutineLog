@@ -2,13 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { RoutineDialogFrame, RoutineEditor, type RoutineEditorValues } from "@/components/routine-dialog";
+import { PixelIcon } from "@/components/pixel-icon";
+import { RoutineVideoDialog } from "@/components/routine-video-dialog";
 import { getLocalTodayKey, getLocalWeekDateKeys, shiftLocalDateKey, subscribeToLocalDate } from "@/lib/local-date";
 import { emptyRoutineSnapshot, getLocalRoutineRepository, getLocalRoutineSnapshot, subscribeToRoutineChanges, type Weekday } from "@/lib/local-routines";
+import { getRoutineVideoStorage, type RoutineVideoMetadata, type StoredRoutineVideo } from "@/lib/routine-video-storage";
 
 type DialogState =
   | { type: "form"; routineId: string | null }
   | { type: "delete"; routineId: string; step: "choose" | "confirm-future" }
   | { type: "status"; routineId: string; step: "choose" | "failure" | "confirm-reset" }
+  | { type: "video"; routineId: string; mode: "verify" | "playback" }
   | { type: "confirm-rule"; routineId: string; values: RoutineEditorValues }
   | null;
 
@@ -70,6 +74,19 @@ export function RoutineBoard({ selectedDateKey, onSelectedDateChange }: { select
     }
   }, [activeDate, retryVersion]);
 
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(async () => {
+      const repository = getLocalRoutineRepository();
+      if (!repository) return;
+      const referenced = new Set(repository.listAll().flatMap((routine) => routine.verificationVideoId ? [routine.verificationVideoId] : []));
+      await getRoutineVideoStorage().removeUnreferenced(referenced);
+    }).catch(() => {
+      if (!cancelled) setNotice("연결이 끊긴 영상 일부를 정리하지 못했어요. 저장 공간에서 다시 정리할 수 있어요.");
+    });
+    return () => { cancelled = true; };
+  }, []);
+
   function moveWeek(offset: number) {
     if (!activeDate) return;
     onSelectedDateChange(shiftLocalDateKey(activeDate, offset * 7));
@@ -130,12 +147,13 @@ export function RoutineBoard({ selectedDateKey, onSelectedDateChange }: { select
     }
   }
 
-  function deleteSingle() {
+  async function deleteSingle() {
     if (!dialogRoutine) return;
     const repository = getLocalRoutineRepository();
     if (!repository) return setDialogError("이 기기에서 저장 공간을 사용할 수 없어요.");
     try {
       repository.deleteOccurrence(dialogRoutine.id);
+      await getRoutineVideoStorage().removeForRoutine(dialogRoutine.id).catch(() => {});
       setNotice("선택한 날짜의 루틴을 삭제했어요.");
       setDialog(null);
       setDialogError("");
@@ -144,12 +162,14 @@ export function RoutineBoard({ selectedDateKey, onSelectedDateChange }: { select
     }
   }
 
-  function deleteFuture() {
+  async function deleteFuture() {
     if (!dialogRoutine || dialog?.type !== "delete") return;
     const repository = getLocalRoutineRepository();
     if (!repository) return setDialogError("이 기기에서 저장 공간을 사용할 수 없어요.");
     try {
+      const affected = repository.listSeriesFrom(dialogRoutine.seriesId ?? "", activeDate);
       const count = repository.deleteFutureOccurrences(dialogRoutine.id, activeDate);
+      await Promise.all(affected.map((routine) => getRoutineVideoStorage().removeForRoutine(routine.id).catch(() => 0)));
       setNotice("선택한 날짜부터 반복 일정 " + count + "개를 삭제했어요.");
       setDialog(null);
       setDialogError("");
@@ -158,31 +178,58 @@ export function RoutineBoard({ selectedDateKey, onSelectedDateChange }: { select
     }
   }
 
-  function saveFailure() {
+  async function saveFailure() {
     if (!dialogRoutine) return;
     const repository = getLocalRoutineRepository();
     if (!repository) return setDialogError("이 기기에서 저장 공간을 사용할 수 없어요.");
+    let existingVideoBackup: StoredRoutineVideo | null = null;
     try {
+      existingVideoBackup = dialogRoutine.verificationVideoId ? await getRoutineVideoStorage().get(dialogRoutine.verificationVideoId) : null;
+      if (existingVideoBackup) await getRoutineVideoStorage().remove(existingVideoBackup.metadata.id);
       repository.setFailed(dialogRoutine.id, failureReason);
       setDialog(null);
       setDialogError("");
       setNotice("실패 이유를 기록했어요.");
     } catch (error) {
+      if (existingVideoBackup) await getRoutineVideoStorage().restore(existingVideoBackup).catch(() => {});
       setDialogError(readableError(error));
     }
   }
 
-  function resetPending() {
+  async function resetPending() {
     if (!dialogRoutine) return;
     const repository = getLocalRoutineRepository();
     if (!repository) return setDialogError("이 기기에서 저장 공간을 사용할 수 없어요.");
+    let existingVideoBackup: StoredRoutineVideo | null = null;
     try {
+      existingVideoBackup = dialogRoutine.verificationVideoId ? await getRoutineVideoStorage().get(dialogRoutine.verificationVideoId) : null;
+      if (existingVideoBackup) await getRoutineVideoStorage().remove(existingVideoBackup.metadata.id);
       repository.resetPending(dialogRoutine.id);
       setDialog(null);
       setNotice("루틴을 미완료로 되돌렸어요.");
     } catch (error) {
+      if (existingVideoBackup) await getRoutineVideoStorage().restore(existingVideoBackup).catch(() => {});
       setDialogError(readableError(error));
     }
+  }
+
+  async function saveVerified(metadata: RoutineVideoMetadata) {
+    const routine = getLocalRoutineRepository()?.listForDate(activeDate).find((item) => item.id === metadata.routineId);
+    if (!routine || routine.routineDate !== metadata.date) throw new Error("routine-not-found");
+    getLocalRoutineRepository()?.setVerified(routine.id, metadata.id);
+    if (routine.verificationVideoId && routine.verificationVideoId !== metadata.id) {
+      await getRoutineVideoStorage().remove(routine.verificationVideoId).catch(() => setNotice("새 영상은 저장했지만 이전 파일 정리는 다시 시도해야 해요."));
+    }
+    setNotice("영상 저장을 확인하고 성공으로 기록했어요.");
+  }
+
+  async function removeVerified(metadata: RoutineVideoMetadata) {
+    const repository = getLocalRoutineRepository();
+    if (!repository) throw new Error("routine-not-found");
+    const current = repository.listForDate(activeDate).find((routine) => routine.id === metadata.routineId);
+    if (!current || current.verificationVideoId !== metadata.id) throw new Error("routine-not-found");
+    repository.resetPending(current.id);
+    setNotice("인증 영상을 삭제하고 미완료로 되돌렸어요.");
   }
 
   if (!todayKey) return <section className="routine-board"><p className="routine-loading">오늘 날짜를 준비하고 있어요.</p></section>;
@@ -194,6 +241,8 @@ export function RoutineBoard({ selectedDateKey, onSelectedDateChange }: { select
       ? "루틴 삭제"
       : dialog?.type === "status"
         ? "루틴 상태"
+          : dialog?.type === "video"
+            ? (dialog.mode === "playback" ? "인증 영상" : "영상 인증")
         : dialog?.type === "confirm-rule"
           ? "반복 규칙 변경"
           : "";
@@ -228,15 +277,14 @@ export function RoutineBoard({ selectedDateKey, onSelectedDateChange }: { select
         {routineSnapshot.state === "ready" && routines.length > 0 && <ul className="routine-list">{routines.map((routine) => <li className="routine-row" key={routine.id}>
           <time className="routine-time" dateTime={routine.scheduledTime}>{routine.scheduledTime}</time>
           <div className="routine-row-content">
-            <div className="routine-row-main"><strong className="routine-title">{routine.title}</strong><button type="button" className={"routine-status status-" + routine.status} onClick={() => { setDialogError(""); setFailureReason(routine.failureReason ?? ""); setDialog({ type: "status", routineId: routine.id, step: "choose" }); }} aria-label={routine.title + " 상태: " + (routine.status === "pending" ? "미완료" : routine.status === "failed" ? "실패" : "성공")}>{routine.status === "pending" ? "미완료" : routine.status === "failed" ? "실패" : "성공"}</button></div>
-            {routine.seriesId && <span className="recurrence-mark">반복</span>}
+            <div className="routine-row-main"><span className="routine-title-group"><strong className="routine-title">{routine.title}</strong>{routine.seriesId && <span className="recurrence-indicator" role="img" aria-label="반복 루틴"><PixelIcon name="repeat" /></span>}</span><button type="button" className={"routine-status status-" + routine.status} onClick={() => { setDialogError(""); setFailureReason(routine.failureReason ?? ""); setDialog(routine.status === "success" && routine.verificationVideoId ? { type: "video", routineId: routine.id, mode: "playback" } : { type: "status", routineId: routine.id, step: "choose" }); }} aria-label={routine.title + " 상태: " + (routine.status === "pending" ? "미완료" : routine.status === "failed" ? "실패" : "성공")}>{routine.status === "pending" ? "미완료" : routine.status === "failed" ? "실패" : "성공"}</button></div>
             {routine.status === "failed" && routine.failureReason && <p className="failure-summary">{routine.failureReason}</p>}
             <div className="routine-row-actions"><button type="button" className="row-action" onClick={() => { setDialogError(""); setDialog({ type: "form", routineId: routine.id }); }}>수정</button><button type="button" className="row-action" onClick={() => { setDialogError(""); setDialog({ type: "delete", routineId: routine.id, step: "choose" }); }}>삭제</button></div>
           </div>
         </li>)}</ul>}
       </section>
 
-      <RoutineDialogFrame open={dialog !== null} title={dialogTitle} onClose={() => { setDialog(null); setDialogError(""); }}>
+      {dialog?.type !== "video" && <RoutineDialogFrame open={dialog !== null} title={dialogTitle} onClose={() => { setDialog(null); setDialogError(""); }}>
         {dialog?.type === "form" && <RoutineEditor key={dialog.routineId ?? "new"} routine={editingRoutine} recurrenceRule={editingRule} selectedDate={displayDate(activeDate)} onSubmit={saveRoutine} onCancel={() => setDialog(null)} storageError={dialogError} />}
         {dialog?.type === "confirm-rule" && <div className="dialog-confirm-copy"><p>{displayDate(activeDate)}부터 반복 요일과 시간, 이름을 바꿉니다.</p><p>이미 끝난 날짜와 직접 수정한 일정, 완료·실패 기록은 그대로 유지합니다.</p>{dialogError && <p className="dialog-error" role="alert">{dialogError}</p>}<div className="dialog-actions"><button type="button" className="plain-button" onClick={() => setDialog({ type: "form", routineId: dialog.routineId })}>돌아가기</button><button type="button" className="primary-button" onClick={confirmRuleChange}>변경 확인</button></div></div>}
         {dialog?.type === "delete" && <div className="dialog-confirm-copy">
@@ -244,11 +292,12 @@ export function RoutineBoard({ selectedDateKey, onSelectedDateChange }: { select
           {dialogError && dialog.step === "choose" && <p className="dialog-error" role="alert">{dialogError}</p>}
         </div>}
         {dialog?.type === "status" && <div className="status-dialog-copy">
-          {dialog.step === "choose" && <><p>{dialogRoutine?.title} 상태를 선택해 주세요.</p><button type="button" className="status-option" onClick={() => dialogRoutine?.status === "failed" ? setDialog({ type: "status", routineId: dialog.routineId, step: "confirm-reset" }) : setDialog(null)}>미완료</button><button type="button" className="status-option" onClick={() => { setFailureReason(dialogRoutine?.failureReason ?? ""); setDialogError(""); setDialog({ type: "status", routineId: dialog.routineId, step: "failure" }); }}>실패 기록</button><button type="button" className="status-option is-disabled" disabled>성공 · 영상 인증 후</button><p className="status-explanation">영상 인증 전에는 성공으로 바꿀 수 없어요.</p></>}
+          {dialog.step === "choose" && <><p>{dialogRoutine?.title} 상태를 선택해 주세요.</p>{dialogRoutine?.status !== "pending" && <button type="button" className="status-option" onClick={() => dialogRoutine?.status === "success" ? setDialog({ type: "status", routineId: dialog.routineId, step: "confirm-reset" }) : setDialog({ type: "status", routineId: dialog.routineId, step: "confirm-reset" })}>미완료로 변경</button>}<button type="button" className="status-option" onClick={() => { setFailureReason(dialogRoutine?.failureReason ?? ""); setDialogError(""); setDialog({ type: "status", routineId: dialog.routineId, step: "failure" }); }}>실패 기록</button><button type="button" className="status-option" onClick={() => setDialog({ type: "video", routineId: dialog.routineId, mode: "verify" })}>영상 인증 후 성공</button><p className="status-explanation">15초 이하 영상 저장이 확인된 뒤 성공으로 바뀝니다.</p></>}
           {dialog.step === "failure" && <form onSubmit={(event) => { event.preventDefault(); saveFailure(); }}><label className="form-label" htmlFor="failure-reason">실패 이유</label><textarea id="failure-reason" className="dialog-input dialog-textarea" autoFocus required maxLength={500} value={failureReason} onChange={(event) => setFailureReason(event.target.value)} />{dialogError && <p className="dialog-error" role="alert">{dialogError}</p>}<div className="dialog-actions"><button type="button" className="plain-button" onClick={() => setDialog({ type: "status", routineId: dialog.routineId, step: "choose" })}>취소</button><button type="submit" className="primary-button">실패 기록</button></div></form>}
           {dialog.step === "confirm-reset" && <><p>실패 기록을 지우고 미완료로 되돌릴까요?</p><div className="dialog-actions"><button type="button" className="plain-button" onClick={() => setDialog({ type: "status", routineId: dialog.routineId, step: "choose" })}>취소</button><button type="button" className="primary-button" onClick={resetPending}>되돌리기</button></div></>}
         </div>}
-      </RoutineDialogFrame>
+      </RoutineDialogFrame>}
+      {dialog?.type === "video" && dialogRoutine && <RoutineVideoDialog key={dialog.routineId + dialog.mode} open mode={dialog.mode} routineId={dialogRoutine.id} routineDate={dialogRoutine.routineDate} existingVideoId={dialogRoutine.verificationVideoId ?? null} onClose={() => setDialog(null)} onStored={saveVerified} onDeleted={removeVerified} />}
     </section>
   );
 }

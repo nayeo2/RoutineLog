@@ -40,14 +40,16 @@ All checkboxes below start unchecked. Writing documentation does not mean app de
 **Phase 2 implementation status:** Routine and recurrence data are stored locally and do not sync. Recurring rules use versioned date ranges; each generated date has a deterministic key. Single-date deletion writes a tombstone, while future-range deletion ends all matching rule versions and removes created records from that date onward. The runtime does not set success. No database or public access policy was added.
 
 ## Phase 3. Video verification (priority 1 + dependent validation)
-- [ ] Private staging/routine-videos, ownership-based access/signed URLs and path rules (F36)
-- [ ] Record/select from gallery, preview, save or re-record/reselect (F18)
-- [ ] Actual file upload/progress/retry, server duration/format validation and conversion worker (F19, F40)
-- [ ] DB transaction on job success; confirm success and clear failure reason (F20)
-- [ ] Existing video replacement/state reset, merge invalidation, file cleanup
-- [ ] Test actual mobile camera/selection/playback
+- [x] Device-local video storage abstraction using IndexedDB; persist original Blob and metadata, preserve MP4/MOV/WebM extension, and use date/routine-scoped object keys (F36)
+- [x] Camera recording with MediaRecorder 15-second stop where supported; native capture fallback and gallery/file selection (F18)
+- [x] Preview, exact metadata duration/format validation, 15-second rejection without trimming, save/retry/re-record/reselect/cancel, and Korean permission/storage error states (F19, F40)
+- [x] Confirm IndexedDB write by reading back Blob and metadata before setting routine success; preserve prior status/reference on cancel, invalid input, or save failure (F20)
+- [x] Playback after reload, confirmed replacement/deletion, status reset to pending, routine-video cleanup, and stale orphan reconciliation
+- [x] Automated tests for duration boundaries, original-container keys, routine status references, 10-minute new minute choices, and existing saved-time preservation
+- [ ] Verify camera/gallery/record/playback on physical iOS Safari, Android Chrome, and installed PWAs
+- [ ] Verify video storage behavior and eviction recovery on physical devices/private browsing
 
-**Completion criteria:** Store videos up to 15 seconds; reject longer/corrupt videos. Existing state is preserved after camera cancel/permission denial/upload failure/normalization failure. No old video exposure or false success. Stored MP4 plays. State the tolerance policy for the 15-second boundary based on actual file metadata.
+**Completion criteria:** Met for the current single-user device-local implementation in automated Chrome checks. Duration is read from decoded media metadata: `duration > 15` is rejected; no tolerance or automatic trim is applied. iOS/Android physical-device verification remains pending. This phase does not add Supabase Storage, remote validation, or video conversion.
 
 ## Phase 4. History and recurrence management (priority 2)
 - [ ] Monthly calendar and month navigation (F21)
@@ -57,7 +59,7 @@ All checkboxes below start unchecked. Writing documentation does not mean app de
 - [ ] Bulk deletion confirmation and impact guidance (F37)
 - [ ] Finalize empty routine/no-video date handling (F38, F39)
 - [ ] Read/save routine video order (F31)
-- [ ] 15-second validation UI/final real mobile check (F40)
+- [ ] Final physical-device video playback compatibility check
 
 **Completion criteria:** Show date history and failure reasons, play individual private clips, preserve past history after recurrence edits, clearly state delete scope. Disable button if no video. Order changes persist after reload.
 

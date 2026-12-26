@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getLocalWeekDateKeys, localDateKey, localDateFromKey, shiftLocalDateKey } from "./local-date";
+import { formatMiniroomCounter, getLocalWeekDateKeys, localDateKey, localDateFromKey, shiftLocalDateKey } from "./local-date";
 
 describe("localDateKey", () => {
   it("formats the local calendar date without UTC truncation", () => {
@@ -26,5 +26,16 @@ describe("local date browsing", () => {
   it("rejects invalid calendar dates", () => {
     expect(localDateFromKey("2026-02-30")).toBeNull();
     expect(localDateFromKey("2026-2-03")).toBeNull();
+  });
+});
+
+describe("miniroom counter", () => {
+  it.each([
+    ["2026-01-01", "11", "2026"],
+    ["2026-01-10", "110", "2026"],
+    ["2026-10-01", "101", "2026"],
+    ["2026-12-27", "1227", "2026"],
+  ])("formats the local date %s as TODAY %s and TOTAL %s", (date, today, total) => {
+    expect(formatMiniroomCounter(date)).toEqual({ today, total });
   });
 });

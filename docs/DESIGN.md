@@ -87,3 +87,8 @@ Use black text on the sky-blue accent. Build the graph pattern from thin, low-co
 ## 7. Miniroom asset handoff
 
 The supplied assets are in `public/assets/miniroom/`: `room-base.png` (1774×887 RGB), `laptop.png` (1536×1024 RGBA), and `character.png` (1312×1199 RGBA). The manifest uses each as an independent layer. Additional separate furniture or decor sprites can use tightly cropped PNG RGBA canvases with transparent bounds and no baked-in text. Match the scene's logical pixel grid and upscale artwork only by integer factors with nearest-neighbor resampling. The room background can be opaque. Scene positions, scaling, and z-index belong in the manifest rather than baked into artwork.
+
+## Phase 4 screen rules
+- The monthly grid is Sunday-first, compact, and uses the current white/sky palette. Today receives a dotted outline, selected date receives the sky fill, and tiny monochrome marks distinguish routine and valid video records.
+- Selected-date history reuses the routine rows, 44px actions, Galmuri14, and retro dialogs from the diary page. Memo and clip order stay compact under the list.
+- The personal-space page shows a minimal local profile identity and recurrence rules with scheduled time, Korean weekday grouping, edit, and delete actions. Rule dialogs use the existing border, spacing, and time controls.

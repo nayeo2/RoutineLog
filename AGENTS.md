@@ -42,7 +42,7 @@ The user's latest explicit decision takes precedence. Do not resolve conflicts b
 - Create a concise, descriptive English commit. Push the completed commit to the origin main branch when the user has authorized this workflow. Use a normal fast-forward push only; never force push.
 - Verify that the remote main branch contains the committed SHA. Check the associated Vercel deployment when status access is available and report when it is not.
 - If validation fails, a Git conflict occurs, or the push is rejected, stop and report the issue. Do not push broken or conflicted changes.
-- A push does not authorize starting another development phase. Wait for explicit approval before beginning the next phase.
+- A push does not authorize starting another development phase unless the user has explicitly authorized a sequence of phases in the same request. In that case, verify, commit, and push each phase separately, then continue only through the authorized limit.
 
 ## Initial work instruction
 Start with Phase 1. Before implementation, report the current repository state and execution plan. Build and verify the single-user mobile home, compact Diary/Calendar/Profile tabs, local persistence, Galmuri typography, PWA manifest, and service worker. Keep authentication deferred until a secure backend access strategy is approved. Proceed sequentially from Phase 2 only after the current user authorizes it.

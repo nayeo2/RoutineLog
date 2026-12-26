@@ -292,13 +292,53 @@ export function createRoutineRepository(storage: StorageLike, notify: () => void
       if (rule.startDate >= fromDate) storage.removeItem(`${recurrencePrefix}${rule.id}`);
       else if (rule.endDate === null || rule.endDate >= fromDate) saveRule({ ...rule, endDate: previousDate, updatedAt: new Date().toISOString() });
     }
-    const removed = getAll(routinePrefix, validRoutine).filter((item) => item.seriesId === seriesId && item.routineDate >= fromDate);
+    const removed = getAll(routinePrefix, validRoutine).filter((item) => item.seriesId === seriesId && item.routineDate >= fromDate && item.status === "pending");
     for (const item of removed) storage.removeItem(`${routinePrefix}${item.id}`);
     notify();
     return removed.length;
   }
 
-  return { ensureDate, listForDate, listAll, getForDate, createOneTime, createRecurring, editRoutine, getRuleForRoutine, editRecurrenceFrom, setFailed, resetPending, setVerified, listSeriesFrom, deleteOccurrence, deleteFutureOccurrences, getAllRules };
+  function editRuleFrom(ruleId: string, effectiveDate: string, draft: RecurringDraft) {
+    assertDateKey(effectiveDate);
+    const source = getAllRules().find((rule) => rule.id === ruleId);
+    if (!source) throw new Error("recurrence-not-found");
+    const content = validateDraft(draft);
+    const weekdays = [...new Set(draft.weekdays)].filter(isWeekday).sort((a, b) => a - b);
+    if (weekdays.length === 0) throw new Error("weekday-required");
+    const rules = getAllRules().filter((rule) => rule.seriesId === source.seriesId);
+    const previousDate = addLocalDays(effectiveDate, -1);
+    for (const rule of rules) {
+      if (rule.startDate >= effectiveDate) storage.removeItem(`${recurrencePrefix}${rule.id}`);
+      else if (rule.endDate === null || rule.endDate >= effectiveDate) saveRule({ ...rule, endDate: previousDate, updatedAt: new Date().toISOString() });
+    }
+    const now = new Date().toISOString();
+    const nextRule: RecurrenceRule = { id: `rule:${createId()}`, seriesId: source.seriesId, ...content, weekdays, startDate: effectiveDate, endDate: null, createdAt: now, updatedAt: now };
+    saveRule(nextRule);
+    for (const occurrence of getAll(routinePrefix, validRoutine).filter((item) => item.seriesId === source.seriesId && item.routineDate >= effectiveDate && item.status === "pending" && !item.isOverride)) {
+      if (storage.getItem(`${deletedOccurrencePrefix}${source.seriesId}:${occurrence.routineDate}`)) continue;
+      if (!weekdays.includes(weekdayForDate(occurrence.routineDate))) storage.removeItem(`${routinePrefix}${occurrence.id}`);
+      else saveRoutine({ ...occurrence, ...content, recurrenceRuleId: nextRule.id, updatedAt: now });
+    }
+    notify();
+    return nextRule;
+  }
+
+  function deleteRuleFrom(ruleId: string, fromDate: string) {
+    assertDateKey(fromDate);
+    const source = getAllRules().find((rule) => rule.id === ruleId);
+    if (!source) throw new Error("recurrence-not-found");
+    const previousDate = addLocalDays(fromDate, -1);
+    for (const rule of getAllRules().filter((item) => item.seriesId === source.seriesId)) {
+      if (rule.startDate >= fromDate) storage.removeItem(`${recurrencePrefix}${rule.id}`);
+      else if (rule.endDate === null || rule.endDate >= fromDate) saveRule({ ...rule, endDate: previousDate, updatedAt: new Date().toISOString() });
+    }
+    const removed = getAll(routinePrefix, validRoutine).filter((item) => item.seriesId === source.seriesId && item.routineDate >= fromDate && item.status === "pending");
+    for (const item of removed) storage.removeItem(`${routinePrefix}${item.id}`);
+    notify();
+    return removed;
+  }
+
+  return { ensureDate, listForDate, listAll, getForDate, createOneTime, createRecurring, editRoutine, getRuleForRoutine, editRecurrenceFrom, editRuleFrom, deleteRuleFrom, setFailed, resetPending, setVerified, listSeriesFrom, deleteOccurrence, deleteFutureOccurrences, getAllRules };
 }
 
 export function getLocalRoutineRepository(): RoutineRepository | null {

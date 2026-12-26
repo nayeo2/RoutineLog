@@ -14,6 +14,7 @@ export type StoredRoutineVideo = { metadata: RoutineVideoMetadata; blob: Blob };
 export interface RoutineVideoStorage {
   save(routineId: string, date: string, blob: Blob, durationSeconds: number): Promise<RoutineVideoMetadata>;
   get(id: string): Promise<StoredRoutineVideo | null>;
+  listAll(): Promise<StoredRoutineVideo[]>;
   listForRoutine(routineId: string): Promise<RoutineVideoMetadata[]>;
   remove(id: string): Promise<void>;
   removeForRoutine(routineId: string): Promise<number>;
@@ -162,6 +163,15 @@ export class IndexedDbRoutineVideoStorage implements RoutineVideoStorage {
     const result = await requestResult(transaction.objectStore(storeName).get(id)) as StoredRecord | undefined;
     await done;
     return result ?? null;
+  }
+
+  async listAll() {
+    const database = await this.open();
+    const transaction = database.transaction(storeName, "readonly");
+    const done = transactionDone(transaction);
+    const records = await requestResult(transaction.objectStore(storeName).getAll()) as StoredRecord[];
+    await done;
+    return records;
   }
 
   async listForRoutine(routineId: string) {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { RoutineDialogFrame, RoutineEditor, type RoutineEditorValues } from "@/components/routine-dialog";
 import { PixelIcon } from "@/components/pixel-icon";
 import { RoutineVideoDialog } from "@/components/routine-video-dialog";
+import { DailyVideoOrder } from "@/components/daily-video-order";
 import { getLocalTodayKey, getLocalWeekDateKeys, shiftLocalDateKey, subscribeToLocalDate } from "@/lib/local-date";
 import { emptyRoutineSnapshot, getLocalRoutineRepository, getLocalRoutineSnapshot, subscribeToRoutineChanges, type Weekday } from "@/lib/local-routines";
 import { getRoutineVideoStorage, type RoutineVideoMetadata, type StoredRoutineVideo } from "@/lib/routine-video-storage";
@@ -45,7 +46,7 @@ function readableError(error: unknown) {
   return "저장하지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요.";
 }
 
-export function RoutineBoard({ selectedDateKey, onSelectedDateChange }: { selectedDateKey: string | null; onSelectedDateChange: (dateKey: string | null) => void }) {
+export function RoutineBoard({ selectedDateKey, onSelectedDateChange, showWeek = true }: { selectedDateKey: string | null; onSelectedDateChange: (dateKey: string | null) => void; showWeek?: boolean }) {
   const todayKey = useSyncExternalStore(subscribeToLocalDate, getLocalTodayKey, emptyServerToday);
   const activeDate = selectedDateKey ?? todayKey ?? "";
   const [retryVersion, setRetryVersion] = useState(0);
@@ -167,7 +168,7 @@ export function RoutineBoard({ selectedDateKey, onSelectedDateChange }: { select
     const repository = getLocalRoutineRepository();
     if (!repository) return setDialogError("이 기기에서 저장 공간을 사용할 수 없어요.");
     try {
-      const affected = repository.listSeriesFrom(dialogRoutine.seriesId ?? "", activeDate);
+      const affected = repository.listSeriesFrom(dialogRoutine.seriesId ?? "", activeDate).filter((routine) => routine.status === "pending");
       const count = repository.deleteFutureOccurrences(dialogRoutine.id, activeDate);
       await Promise.all(affected.map((routine) => getRoutineVideoStorage().removeForRoutine(routine.id).catch(() => 0)));
       setNotice("선택한 날짜부터 반복 일정 " + count + "개를 삭제했어요.");
@@ -249,7 +250,7 @@ export function RoutineBoard({ selectedDateKey, onSelectedDateChange }: { select
 
   return (
     <section className="routine-board" aria-label="날짜별 루틴">
-      <section className="weekly-section" aria-labelledby="week-title">
+      {showWeek && <section className="weekly-section" aria-labelledby="week-title">
         <div className="section-heading compact week-heading">
           <div><h2 id="week-title">주간 다이어리</h2><p className="week-range">{weekRange(dateKeys)}</p></div>
           <div className="week-navigation">
@@ -264,7 +265,7 @@ export function RoutineBoard({ selectedDateKey, onSelectedDateChange }: { select
           const isSelected = dateKey === activeDate;
           return <button type="button" key={dateKey} className={"week-cell" + (isSelected ? " is-selected" : "") + (isToday ? " is-today" : "")} aria-pressed={isSelected} aria-current={isToday ? "date" : undefined} aria-label={displayDate(dateKey) + (isToday ? ", 오늘" : "")} onClick={() => { onSelectedDateChange(dateKey); setNotice(""); }}><span>{weekdayLabels[date.getDay()]}</span><strong>{date.getDate()}</strong></button>;
         })}</div>
-      </section>
+      </section>}
 
       <section className="routine-list-section" aria-labelledby="routines-title">
         <div className="routine-list-heading">
@@ -283,6 +284,8 @@ export function RoutineBoard({ selectedDateKey, onSelectedDateChange }: { select
           </div>
         </li>)}</ul>}
       </section>
+
+      <DailyVideoOrder date={activeDate} routines={routines} onPlay={(routineId) => setDialog({ type: "video", routineId, mode: "playback" })} />
 
       {dialog?.type !== "video" && <RoutineDialogFrame open={dialog !== null} title={dialogTitle} onClose={() => { setDialog(null); setDialogError(""); }}>
         {dialog?.type === "form" && <RoutineEditor key={dialog.routineId ?? "new"} routine={editingRoutine} recurrenceRule={editingRule} selectedDate={displayDate(activeDate)} onSubmit={saveRoutine} onCancel={() => setDialog(null)} storageError={dialogError} />}

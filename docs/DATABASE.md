@@ -146,3 +146,8 @@ Private buckets: `routine-staging`, `routine-videos`, `daily-vlogs`, `avatars`.
 - Verify ownership before issuing short-lived signed URLs. Client may write only to its own staging/authorized upload. Only server may store normalized/merged files.
 - Indexes: `daily_routines(user_id,routine_date,scheduled_time)`, `recurring_routines(user_id,start_date,end_date)`, `routine_videos(user_id,daily_routine_id)`, `daily_vlogs(user_id,vlog_date)`, `video_jobs(state,lease_until)`.
 - Account deletion and file retention periods require a separate policy decision. RLS tests must cover unauthorized paths, cross-account paths, and cross-owner FK attacks.
+
+## Phase 4 local persistence
+- Monthly calendar state is derived from local date keys and existing routine records. Calendar lookup calls the idempotent date ensure operation only for visible month dates.
+- Custom video order uses `routinelog:v1:video-order:YYYY-MM-DD` and stores only an array of video IDs. The IndexedDB store remains the source of video blobs and metadata.
+- Recurrence rule edits split the existing version at the effective local date. Rule deletion ends active versions at the previous date and removes only pending generated occurrences; success/failed records and single-date suppression tombstones remain preserved.

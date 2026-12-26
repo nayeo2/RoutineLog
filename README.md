@@ -52,3 +52,9 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+## Phase 4 manual checks
+- Open the month page at 320, 375, 390, 393, 430, and 480 CSS pixels. Check Sunday-first alignment, selected/today distinction, no horizontal overflow, and safe index tabs.
+- Navigate across December/January and February in leap/non-leap years; select dates containing pending, success, and failed records and verify title, local time, failure reason, memo, and existing video playback.
+- Reorder two or more clips, refresh, and verify the selected order remains. Delete/replace a clip and verify stale references disappear; a date with no videos has disabled playback.
+- On the personal-space page, create daily/weekday/weekend/custom rules, edit title/time/weekdays, delete from today, and confirm a single-occurrence tombstone prevents regeneration. Verify completed historical records remain.

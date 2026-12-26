@@ -52,16 +52,17 @@ All checkboxes below start unchecked. Writing documentation does not mean app de
 **Completion criteria:** Met for the current single-user device-local implementation in automated Chrome checks. Duration is read from decoded media metadata: `duration > 15` is rejected; no tolerance or automatic trim is applied. iOS/Android physical-device verification remains pending. This phase does not add Supabase Storage, remote validation, or video conversion.
 
 ## Phase 4. History and recurrence management (priority 2)
-- [ ] Monthly calendar and month navigation (F21)
-- [ ] Date status/failure reason/video lookup (F22, F23, F24)
-- [ ] View Profile (F28)
-- [ ] Add/edit/delete recurring routines and choose scope (F25, F26, F27)
-- [ ] Bulk deletion confirmation and impact guidance (F37)
-- [ ] Finalize empty routine/no-video date handling (F38, F39)
-- [ ] Read/save routine video order (F31)
+- [x] Monthly Sunday-first calendar, today/selected states, month/year navigation, and local-date recurring materialization (F21)
+- [x] Selected-date routine/status/failure reason, memo, and individual video lookup/playback (F22, F23, F24)
+- [x] Basic single-user profile display (F28)
+- [x] Add/edit/delete recurring rules and show daily/weekday/weekend/custom weekday schedules (F25, F26, F27)
+- [x] Confirm single-occurrence and future-scope deletion; preserve completed/failed history and prevent regenerated tombstoned dates (F27, F37)
+- [x] Empty records and dates with no valid verification videos have explicit states (F38, F39)
+- [x] Read/save per-date video order; filter deleted, missing, and invalid routine references (F31)
+- [x] Automated month boundary, leap year, recurrence history/deletion, duplicate generation, video order, lint, type, and production build checks
 - [ ] Final physical-device video playback compatibility check
 
-**Completion criteria:** Show date history and failure reasons, play individual private clips, preserve past history after recurrence edits, clearly state delete scope. Disable button if no video. Order changes persist after reload.
+**Completion criteria:** Met for automated Chrome and unit checks. Show date history and failure reasons, play individual private clips, preserve completed past history after recurrence edits, clearly state delete scope. The video viewing control is disabled when no valid video exists. Order changes persist after reload. iOS/Android physical device playback remains pending.
 
 ## Phase 5. Vlog merge (priority 2)
 - [ ] `daily_vlogs`/`video_jobs` DB and permissions, status/composition version contract

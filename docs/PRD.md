@@ -130,3 +130,9 @@ Privacy, date consistency, PWA installation, error handling, and accessibility r
 - Record consistency survives failures/cancellations/retries, and only valid videos are used for success/vlogs.
 - Verify installation, camera/gallery, and playback on real iOS/Android devices. Explain support limitations in the UI.
 - Offline, provide the app shell and connection status; account data changes/uploads require a network for MVP. Offline synchronization is out of scope.
+
+## Phase 4 local behavior
+- The monthly calendar opens on the current local month and supports month navigation across years. Dates use a Sunday-first grid, distinguish today from the selection, and show indicators only for stored routine records and valid success-video references.
+- A selected date reuses the weekly routine board's date-record actions without showing its weekly strip. Historical titles, times, statuses, failure reasons, memo, and individual IndexedDB clips remain available. Per-date clip order is stored as small video IDs in localStorage; the video Blobs remain in IndexedDB.
+- The profile page displays a single-user mini-home identity and manages recurring rules. Rule edits apply from the current local date; generated pending rows are reconciled idempotently while completed/failed history and edited exceptions remain intact.
+- Deleting a single recurring occurrence persists its suppression key. Deleting from a date onward closes the rule and removes future pending rows; already completed or failed records are retained.

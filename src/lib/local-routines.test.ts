@@ -117,6 +117,40 @@ describe("local routine repository", () => {
     expect(repository.getForDate(thirdSunday)).toHaveLength(0);
   });
 
+  it("keeps completed occurrences when deleting a recurrence from a selected date onward", () => {
+    const repository = createRoutineRepository(new MemoryStorage());
+    const first = nextDateForWeekday(0);
+    const second = nextDateForWeekday(0, 2);
+    const third = nextDateForWeekday(0, 3);
+    repository.createRecurring(first, { title: "산책", scheduledTime: "08:00", weekdays: [0] });
+    const completed = repository.getForDate(second)[0];
+    repository.setVerified(completed.id, "saved-video");
+    const pending = repository.getForDate(third)[0];
+    expect(repository.deleteFutureOccurrences(completed.id, second)).toBe(1);
+    expect(repository.listForDate(second).map((item) => item.id)).toContain(completed.id);
+    expect(repository.listForDate(third).map((item) => item.id)).not.toContain(pending.id);
+    expect(repository.getForDate(nextDateForWeekday(0, 4))).toHaveLength(0);
+  });
+
+  it("edits and ends recurrence rules from an effective date without replacing completed history", () => {
+    const repository = createRoutineRepository(new MemoryStorage());
+    const sunday = nextDateForWeekday(0);
+    const created = repository.createRecurring(sunday, { title: "주간 정리", scheduledTime: "09:00", weekdays: [0] });
+    const completed = repository.getForDate(sunday)[0];
+    repository.setVerified(completed.id, "saved-video");
+    const monday = new Date(sunday + "T12:00:00");
+    monday.setDate(monday.getDate() + 1);
+    const mondayKey = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, "0")}-${String(monday.getDate()).padStart(2, "0")}`;
+    const next = repository.editRuleFrom(created.rule.id, mondayKey, { title: "새 정리", scheduledTime: "10:20", weekdays: [1] });
+    expect(next.startDate).toBe(mondayKey);
+    expect(repository.getForDate(sunday)[0].title).toBe("주간 정리");
+    expect(repository.ensureDate(mondayKey)).toBe(1);
+    expect(repository.ensureDate(mondayKey)).toBe(0);
+    const removed = repository.deleteRuleFrom(next.id, mondayKey);
+    expect(removed).toHaveLength(1);
+    expect(repository.getForDate(mondayKey)).toHaveLength(0);
+  });
+
   it("requires a failure reason and provides a pending reset", () => {
     const repository = createRoutineRepository(new MemoryStorage());
     const routine = repository.createOneTime("2026-01-02", { title: "물 마시기", scheduledTime: "09:00" });

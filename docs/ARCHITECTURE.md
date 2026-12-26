@@ -172,3 +172,9 @@ Separate development/staging/production DBs, buckets, auth redirects, and keys. 
 - Current smoke: direct Home load, local memo persistence by local date, compact tab navigation, and no active login/protected route.
 - Future E2E after authentication approval: sign-up → login → add/edit routine → video verification → enter failure → calendar → merge → logout; desktop browser mobile viewport and actual iOS/Android PWA.
 - Logs: job ID/error code/processing time/failure rate; never log password/session/video content/signed URL. Finalize personal-data retention and account deletion policy before launch.
+
+## Phase 4 components
+- The monthly page reuses `RoutineBoard` for selected-date records, editors, failure reasons, deletion confirmations, and individual-video playback. The weekly strip remains on the diary page only.
+- Month cells use local noon dates in a Sunday-first 35/42-cell grid. Routine dots use date snapshots; video dots require a successful routine reference whose IndexedDB record exists.
+- Daily clip order is an ID-only localStorage value scoped to a date. Invalid/missing/deleted clips are filtered during resolution. IndexedDB owns all video blobs and playback dialogs own/revoke their object URLs.
+- The profile page contains the basic single-user identity and a compact recurrence manager. Rule revisions start at today's local date, update eligible pending non-override occurrences, and preserve completed/failed history.

@@ -13,15 +13,16 @@ Before starting work, read the following documents and confirm the scope of chan
 The user's latest explicit decision takes precedence. Do not resolve conflicts between documents by making an arbitrary change; report them. The technical/policy details below are initial design proposals. If an existing repository is present, inspect it first and confirm conflicts with the user.
 
 ## Absolute rules
-- Design: use black and white (`#000000`, `#FFFFFF`) with `#BCE3FA` as the only accent. Use pixel dots, square UI, hard black shadows, and an original retro OS window style. Do not use modern rounded cards, gradients, colored status badges, or unnecessary decoration.
-- Classic Macintosh is a period reference only. Do not copy actual OS screens, logos, system icons, or proprietary assets. Create original pixel icons and title bars.
-- Fonts: DungGeunMo and Pixel Operator. Verify distributable licenses and provide notices before self-hosting. If unavailable, use system font fallbacks. Preserve readability and accessibility for long Korean text.
-- Mobile first; support widths of 320–480px and safe areas. On desktop, center the same mobile UI. Keep the bottom Home/Calendar/Profile navigation.
+- Design: use a minimalist early-2000s Korean mini-homepage aesthetic with a pastel sky-blue graph-paper background, white diary frames, thin borders, dotted separators, compact menu tabs, original pixel icons, black text, and `#BCE3FA` as the primary accent. Do not reproduce proprietary mini-homepage assets or screens.
+- Font: use locally hosted Galmuri v2.40.4 WOFF2 for Korean and English UI. Include the official SIL Open Font License 1.1 notice and preserve readability on mobile.
+- Mobile first; support widths of 320–480px and safe areas. On desktop, center the same mobile UI. Use compact Diary/Calendar/Profile tabs.
+- RoutineLog is currently a single-user personal app. Open Home directly. Do not show login, registration, logout, session checks, or protected-route redirects. Store current single-user data locally until a secure backend access strategy is approved. Authentication and multi-user support are deferred.
 - States are `pending`, `success`, and `failed`. New routines are `pending`. The server confirms `success` only after video validation and storage. A failure is confirmed after its reason is saved.
 - Dates use the user's local date (default `Asia/Seoul`); start times use 24-hour `HH:mm`. Never derive dates by truncating a UTC date string.
 - Recurring routines must create individual date occurrences, prevent duplicates, preserve deletion exceptions, and retain history.
 - User videos and profile images are stored privately. Verify ownership and apply RLS for all reads and changes. Never include service-role keys, database secrets, or worker secrets in the client.
-- Never fake upload, verification, or merge success, or bypass privacy with a public bucket. If demo mode exists, label it clearly and keep it separate from production data.
+- Keep local personal data on the device and explain where it is stored. Keep videos private. Do not disable RLS or introduce unrestricted public database/storage access when a backend is added.
+- Never fake upload, verification, or merge success. If demo mode exists, label it clearly and keep it separate from production data.
 - Captions/video editing are priority 4 and are not part of the MVP.
 
 ## Working method
@@ -35,4 +36,22 @@ The user's latest explicit decision takes precedence. Do not resolve conflicts b
 8. Report changed files, completed/incomplete work, test results, required environment variable names (not values), next steps, and user decisions. Update TASKS checkboxes only when actual completion criteria are met.
 
 ## Initial work instruction
-Start with Phase 1. Before implementation, report the current repository state and execution plan. Build and verify the basic mobile screen, three tabs and authentication entry, PWA manifest, and service worker. If no Supabase project/environment variables exist, document connection steps and required values; do not claim the integration is complete. Proceed sequentially from Phase 2 afterward.
+Start with Phase 1. Before implementation, report the current repository state and execution plan. Build and verify the single-user mobile home, compact Diary/Calendar/Profile tabs, local persistence, Galmuri typography, PWA manifest, and service worker. Keep authentication deferred until a secure backend access strategy is approved. Proceed sequentially from Phase 2 only after the current user authorizes it.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

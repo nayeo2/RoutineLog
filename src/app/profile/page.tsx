@@ -1,11 +1,6 @@
 import { AppShell } from "@/components/app-shell";
-import { signOutAction } from "@/app/auth/actions";
-import { requireUser } from "@/lib/supabase/dal";
+import { PixelIcon } from "@/components/pixel-icon";
 
-export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { supabase, userId, claims } = await requireUser();
-  const params = await searchParams;
-  const { data: profile, error } = await supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle();
-  const email = typeof claims.email === "string" ? claims.email : "";
-  return <AppShell current="/profile" title="내 정보"><section className="window screen-section"><div className="window-body"><h2>{profile?.display_name ?? "사용자"}</h2><p className="muted-copy">{email}</p>{error && <p className="muted-copy" role="alert">프로필을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.</p>}{params.error === "signout" && <p className="muted-copy" role="alert">로그아웃하지 못했어요. 다시 시도해 주세요.</p>}<form action={signOutAction}><button className="pixel-button" type="submit">로그아웃</button></form></div></section><section className="screen-section"><h2>반복 루틴</h2><div className="empty-state muted-copy">반복 루틴이 아직 없습니다.</div></section><section className="screen-section"><h2>홈 화면에 추가</h2><p className="muted-copy">브라우저 메뉴에서 ‘홈 화면에 추가’를 선택하면 앱처럼 열 수 있어요.</p></section></AppShell>;
+export default function ProfilePage() {
+  return <AppShell current="/profile" title="내 공간"><section className="profile-sheet"><div className="profile-art"><PixelIcon name="camera" /><span>나의 작은 다이어리</span></div><h2>오늘을 모으는 중</h2><p>이 공간은 한 사람의 루틴을 기록하는 개인 미니홈이에요.</p></section><section className="note-window"><h2 className="note-window-title">기록 보관 안내</h2><p>메모와 개인 기록은 이 브라우저에 저장돼요. 다른 기기와 자동으로 공유되지 않습니다.</p><p className="page-hint">영상 저장과 안전한 백엔드 연결은 별도 보안 설계 후 추가됩니다.</p></section></AppShell>;
 }

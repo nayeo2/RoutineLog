@@ -1,41 +1,34 @@
 # Routine Log
 
-Mobile-first PWA foundation for video-verified personal routines. The interface is Korean; implementation and setup notes are English.
+Routine Log is a Korean, mobile-first personal routine diary PWA with an early-2000s mini-homepage visual direction.
 
-## Requirements
+## Requirements and local development
 
 - Node.js 22 or later
 - npm 10 or later
 
-## Local development
-
 ```bash
 npm install
-copy .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`. Authentication uses Supabase email/password with cookie-backed sessions. Routine data and video verification are not part of this phase.
+Open `http://localhost:3000`. The Home diary opens directly. Login and registration routes redirect to Home. Authentication and multi-user support are deferred; their implementation remains in Git history for possible restoration.
 
-## Supabase setup
+## Current data boundary
 
-1. Create a Supabase development project.
-2. Copy the project URL and publishable key into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-3. Set `APP_URL` in `.env.local` and allow `http://localhost:3000/auth/callback` in the Supabase authentication redirect URL list.
-4. Apply `supabase/migrations/20261226000100_initial_profiles.sql` to the development project using the Supabase CLI or SQL Editor. This migration creates the private profile row on Auth user creation and restricts profile reads/updates with RLS.
-5. Keep `SUPABASE_SERVICE_ROLE_KEY` out of browser code and local commits. Phase 1 does not need this key.
+The short daily memo is stored in this browser's local storage under a local-date key. It is not sent to a server and is not included in the service-worker cache. Routine CRUD and video storage are not implemented yet. Do not store videos or credentials in local storage. Do not expose database or storage access publicly.
 
-The `/home`, `/calendar`, and `/profile` pages verify the signed-in user server-side. Supabase Auth session cookies are refreshed by the Next.js Proxy. New profiles are created by a database trigger. Authentication forms show retry guidance without exposing provider errors or credentials.
+The profile schema migration remains available at `supabase/migrations/20261226000100_initial_profiles.sql`. It keeps row-level security enabled and is not used by the active single-user UI. `.env.example` remains for future backend work; current UI code does not read Supabase environment variables.
 
-The migration is version controlled but is not automatically applied to a Supabase project during build or development-server startup.
+## Typography and license
 
-## Fonts
+The UI uses the official Galmuri v2.40.4 `Galmuri14.woff2` WOFF2 file locally. The upstream copyright notice and full SIL Open Font License 1.1 text are included at `public/licenses/Galmuri-OFL-1.1.txt`.
 
-No font files are bundled. The CSS requests DungGeunMo and Pixel Operator when already installed, then uses system fallbacks. Add self-hosted files only after confirming the exact distributable license and adding its notice.
+Upstream release: <https://github.com/quiple/galmuri/releases/tag/v2.40.4>
 
 ## PWA behavior
 
-The manifest and original SVG icons are included. The service worker caches only the entry page and app icons; it does not cache authenticated pages, API responses, signed URLs, personal data, or videos. Verify install and offline behavior over HTTPS on real iOS and Android devices before release.
+The manifest and original SVG icons are included. The service worker caches the app entry and icons only. It does not cache local memo data, personal routine data, videos, or future authenticated responses. Verify installation and offline behavior over HTTPS on real iOS and Android devices before release.
 
 ## Commands
 

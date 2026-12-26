@@ -1,18 +1,21 @@
 # ARCHITECTURE — Routine Log PWA
 
-## 1. Default technology stack (previously recommended)
-This is an initial design proposal. Adjust it to user approval and the existing repository. Verify the current version and actual provider support against official documentation during implementation.
+## 1. Current single-user implementation and future services
+Routine Log currently has no active authentication, session, protected route, database, or storage client. The app opens directly at `/`. The short daily memo is stored in browser local storage using a local-date key. Do not place videos or credentials in local storage.
+
+Authentication and a shared backend are deferred until a secure access strategy is approved. The proposals below describe a future architecture only; do not connect the active UI to them or make database/storage data public.
 
 | Area | Proposal |
 |---|---|
 | App | Next.js App Router, TypeScript, Tailwind CSS |
-| Auth/database/storage | Supabase Auth (email/password), PostgreSQL + RLS, Storage |
+| Local text state | Browser local storage, per-browser profile, explicit no-sync copy |
+| Future auth/database/storage | Supabase Auth (email/password), PostgreSQL + RLS, private Storage; deferred |
 | PWA | Web App Manifest, Service Worker, HTTPS |
 | Web deployment | Vercel |
 | Video validation/transcoding/merge | FFmpeg + ffprobe, separate container worker (Cloud Run candidate) |
 | Tests | Unit/integration tests and Playwright mobile-viewport E2E |
 
-Do not rely on web request timeouts or browser memory for video processing. Choose a job queue/serverless container based on video volume and actual cost/capacity. Proceed with external deployments, accounts, and billing only after user confirmation.
+The diagram below is a future architecture. Do not use it to imply that authentication, video upload, or processing is currently active.
 
 ```mermaid
 flowchart TD
@@ -34,12 +37,9 @@ routine-log/
   docs/
   src/
     app/
-      page.tsx               # entry screen
-      (auth)/login/
-      (auth)/signup/
-      (app)/home/
-      (app)/calendar/
-      (app)/profile/
+      page.tsx               # direct Home diary
+      calendar/
+      profile/
       api/
       manifest.ts
     components/
@@ -49,7 +49,6 @@ routine-log/
       video/
       navigation/
     lib/
-      auth/
       db/
       date/
       storage/
@@ -69,10 +68,11 @@ routine-log/
   tests/
   .env.example
 ```
-Route groups are an example of file structure. Actual URLs are `/home`, `/calendar`, `/profile`, `/login`, `/signup`. Share an app shell/bottom navigation layout. Alternative structures are allowed if they preserve the same boundaries.
+Future URLs and route groups may change when authentication is approved. Current pages are `/`, `/calendar`, and `/profile`; `/home` is a compatibility redirect to `/`.
 
 ## 3. Separation of responsibilities
 - UI: form validation, date selection, lists, video selection/preview, progress status. No secrets or FFmpeg server privileges.
+- Current local state: store the dated diary memo in local storage only. Do not send it to a server or include it in service-worker caches.
 - Server layer: session/input/ownership validation, date occurrence generation, transactional status changes/recurrence scope/order changes, signed URLs, and job requests.
 - DB: unique keys/foreign keys/constraints, RLS, transactions, job/version state.
 - Worker: retrieve job by server-authenticated `job_id`, download from storage, run ffprobe/FFmpeg, write normalized file, conditionally apply completion, and handle failures/cleanup.
@@ -138,8 +138,8 @@ Click Watch Video
 - No captions for body/recording time/routine name. No individual video editing.
 
 ## 7. PWA and network
-- Manifest: `name`/`short_name` 루틴로그, `start_url` `/`, `scope` `/`, `display` standalone, white theme/background, original 192/512px icons and maskable icon. Include Apple touch icon and `viewport-fit=cover`.
-- Service worker: versioned static app-shell cache and offline guidance. For network-required screens, explain connection recovery. Never cache auth responses, user data, signed URLs, video, or upload responses. Update old caches and clear personal in-memory/local state on logout.
+- Manifest: `name`/`short_name` 루틴로그, `start_url` `/`, `scope` `/`, `display` standalone, sky-blue theme and white background, original 192/512px icons and maskable icon. Include Apple touch icon and `viewport-fit=cover`.
+- Service worker: versioned static app-shell cache and offline guidance. Do not cache the local diary memo, future authenticated responses, signed URLs, videos, or upload responses. There is no logout flow in current single-user mode.
 - Installation guide: in supported environments, use browser installation or iOS share-menu Add to Home Screen. Show based on actual support; do not force installation.
 - Offline video storage/background upload/automatic sync are outside MVP. If the app is interrupted, guide resume or reselect. Verify installation/run/return over HTTPS on actual devices.
 - Handle browser file/codec support differences with feature detection and tests. App Store packaging is out of scope.
@@ -157,5 +157,6 @@ Separate development/staging/production DBs, buckets, auth redirects, and keys. 
 - Unit: local date/week/month boundaries, leap year, weekday, recurrence edits/deletes, state transitions/order.
 - Integration: cross-account RLS, concurrent date lookup, upload success/failure/delete conflicts, duplicate/failing/version-changing jobs, temporary file cleanup.
 - Video tests: authorized short test clips covering portrait/landscape, multiple containers, no audio, 15-second boundary, corrupt files, playback, and order.
-- E2E: sign-up → login → add/edit routine → video verification → enter failure → calendar → merge → logout; desktop browser mobile viewport and actual iOS/Android PWA.
+- Current smoke: direct Home load, local memo persistence by local date, compact tab navigation, and no active login/protected route.
+- Future E2E after authentication approval: sign-up → login → add/edit routine → video verification → enter failure → calendar → merge → logout; desktop browser mobile viewport and actual iOS/Android PWA.
 - Logs: job ID/error code/processing time/failure rate; never log password/session/video content/signed URL. Finalize personal-data retention and account deletion policy before launch.

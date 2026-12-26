@@ -5,3 +5,17 @@ export function localDateKey(date: Date): string {
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
+
+export function subscribeToLocalDate(onChange: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const intervalId = window.setInterval(onChange, 60_000);
+  window.addEventListener("focus", onChange);
+  return () => {
+    window.clearInterval(intervalId);
+    window.removeEventListener("focus", onChange);
+  };
+}
+
+export function getLocalTodayKey() {
+  return localDateKey(new Date());
+}

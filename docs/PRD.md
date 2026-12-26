@@ -4,7 +4,8 @@
 - Target: mobile-only PWA (iOS/Android browsers and home-screen installation)
 - Language: Korean
 - Core flow: create a routine → perform it → verify by video or record a failure → date-based history → daily vlog
-- Product scope: personal accounts and private videos. Social feeds, sharing, gamification, and notifications are out of scope for now.
+- Current product mode: one person uses one browser profile on one device. Store current text data locally until a secure backend access strategy is established. Do not expose routine data or videos through public database/storage access.
+- Social feeds, sharing, gamification, and notifications are out of scope for now.
 
 ## 1. Feature priorities (keep the original order)
 1 = highest priority, 2 = core expansion, 3 = follow-up basics, 4 = future video editing. Development order may change according to dependencies, but do not change priorities.
@@ -12,8 +13,8 @@
 | ID | Feature | Priority |
 |---|---|---:|
 | F01 | Basic mobile project layout | 1 |
-| F02 | Bottom navigation: Home/Calendar/Profile | 1 |
-| F03 | User login | 1 |
+| F02 | Compact Diary/Calendar/Profile menu tabs | 1 |
+| F03 | User login (deferred; not in the current single-user flow) | 1 |
 | F04 | Date-based routine data structure | 1 |
 | F05 | Recurring routine data structure | 1 |
 | F06 | Home weekly calendar | 1 |
@@ -55,13 +56,14 @@
 | F42 | Edit individual videos | 4 |
 | F43 | Edit vlogs | 4 |
 
-Security, date consistency, PWA installation, sign-up/logout, error handling, and accessibility are shared mandatory requirements. Keep F37/F38/F40 at their stated priorities, and include minimum safeguards when implementing related deletion/upload features.
+Privacy, date consistency, PWA installation, error handling, and accessibility remain mandatory. Authentication and multi-user support are deferred by the current product decision. Keep F37/F38/F40 at their stated priorities, and include minimum safeguards when implementing related deletion/upload features.
 
-## 2. Entry and authentication
-- First visit: show an original pixel camera logo and Routine Log name in the center, with `시작하기` below. Before F35, a simple login entry is acceptable.
-- Start: go to Home if a valid session exists; otherwise show email/password login. Support sign-up, email verification (depending on auth configuration), login failure/retry, and logout.
-- Create a default profile for new accounts. Send passwords only to the authentication service; never store them directly in the database.
-- Every tab/API requiring authentication must verify the session and ownership. Do not expose personal records after logout.
+## 2. Current single-user mode and deferred authentication
+- Open the Home diary directly at `/`. There is no start, login, registration, logout, session, or protected-route flow in the active UI.
+- Store the current short diary memo in browser local storage, keyed by the user's local calendar date. Explain that it stays in that browser and is not synced.
+- Do not store video content in local storage. Video verification remains unimplemented until a private storage and secure backend strategy is established.
+- Preserve the existing email/password Supabase implementation in Git history. Reintroduce authentication and multi-user features only in a later approved phase.
+- Keep database RLS enabled. Do not create public policies or public storage access as a shortcut for the current single-user mode.
 
 ## 3. Home
 ### 3.1 Weekly calendar
@@ -78,7 +80,7 @@ Security, date consistency, PWA installation, sign-up/logout, error handling, an
 - Distinguish loading, error, and empty states. Show failure reasons on the history screen.
 
 ### 3.3 Add/edit/delete
-- Use a popup (mobile OS-style modal) for all editing.
+- Use a white mini-homepage diary dialog with thin borders and dotted separators for future editing.
 - Time: 24-hour `HH:mm`. The time-selection UX may take cues from mobile alarm apps, but use an original scroll/input UI. Validate the time.
 - Content: title is required; reject a title that is empty after trimming whitespace.
 - Allow recurrence and multiple weekday selections from Sunday to Saturday. At least one weekday is required when recurrence is enabled. Quick options for every day/weekdays/weekends are optional.
@@ -106,9 +108,9 @@ Security, date consistency, PWA installation, sign-up/logout, error handling, an
 - Watch Video: play a valid merged file if one exists; otherwise request creation. If `PROCESSING`, show `브이로그 생성 중…`; if `FAILED`, explain the cause and offer retry; if `COMPLETED`, play. Prevent duplicate clicks while a job is active.
 - Merge only valid videos for routines in the success state. Adding/deleting/replacing/reordering a video invalidates the old merged file and creates a new version. Server jobs may continue independently when the user changes dates.
 
-## 5. Profile
-- Show profile photo/name/email, an edit button, and logout.
-- Profile editing: change name/photo (validate file format/size; private access).
+## 5. Personal space and deferred account profile
+- The current `내 공간` page explains the single-browser storage boundary. It does not show account details or authentication controls.
+- Profile photo/name/email editing and account logout are deferred with authentication.
 - Recurring routine management: add recurring routine at the top; show time/content/weekdays/⋮. Recurrences added in Profile start today by default.
 - Weekday labels: every day, every weekday, every weekend, every Monday and Tuesday, etc.
 - Use edit/delete dialogs. Preserve records before today when a recurrence ends. Clearly show the effective scope of changes.

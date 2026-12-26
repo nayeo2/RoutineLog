@@ -1,7 +1,5 @@
-import { HomeScreen } from "@/components/home-screen";
-import { requireUser } from "@/lib/supabase/dal";
+import { redirect } from "next/navigation";
 
-export default async function HomePage() {
-  await requireUser();
-  return <HomeScreen />;
+export default function HomeAliasPage() {
+  redirect("/");
 }

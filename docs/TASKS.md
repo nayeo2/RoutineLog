@@ -2,22 +2,20 @@
 
 All checkboxes below start unchecked. Writing documentation does not mean app development is complete. Keep PRD priorities F01–F43 unchanged. After meeting a phase's completion criteria and reporting test results, proceed to the next phase.
 
-## Phase 1. App foundation and authentication (priority 1)
+## Phase 1. App foundation and single-user diary (priority 1)
 - [x] Inspect repository/runtime, finalize technology stack, initialize project, lockfile, and lint/typecheck/test/build commands
-- [x] Mobile app shell, three tabs, Home/Calendar/Profile screen skeletons (F01, F02)
-- [x] DESIGN color tokens, original pixel icons, shared buttons/OS window presentation
-- [ ] Obtain distributable DungGeunMo and Pixel Operator files and provide license notices (system fallbacks are active until verified files are available)
-- [x] Implement Supabase email sign-up/login/logout, cookie-backed session refresh, and server-verified protected routes (F03)
-- [x] Verify local Supabase URL/key configuration and Auth health endpoint connectivity without exposing values
-- [ ] Verify sign-up/login/logout with a development account and configured Supabase redirect settings
-- [x] Add the initial profile schema, Auth-user trigger, and owner-only profile RLS migration
-- [ ] Apply the profile migration to the configured development project and verify its RLS behavior
+- [x] Mobile app shell, compact Diary/Calendar/Profile tabs, Home/Calendar/Personal Space screens (F01, F02)
+- [x] Y2K graph-paper visual tokens, original pixel details, white diary frames, dotted separators
+- [x] Bundle official Galmuri v2.40.4 WOFF2 and include the full SIL OFL 1.1 notice
+- [x] Open Home directly with no active login, registration, logout, session checks, or protected routes
+- [x] Persist the short diary memo in browser local storage by local calendar date
+- [x] Preserve the private profile schema/RLS migration; keep it disconnected from the active single-user UI
 - [x] PWA manifest/service worker, original icons, safe-area layout, install guidance, entry-shell offline fallback
 - [ ] Verify installability and offline behavior on actual iOS and Android devices over HTTPS
 
-**Completion criteria:** Tabs work at 320–480px without horizontal overflow; logout restricts data/protected routes. Verify actual login with a development account. Test installability and network error handling. If there is no external account/key, mark only UI as complete and leave auth/install verification pending.
+**Completion criteria:** Home opens directly; the compact three-tab UI works at 320–480px without horizontal overflow; dated memo text persists locally after reload and is never sent to a server. Verify installability and offline behavior on real devices.
 
-**Phase 1 implementation status:** Supabase configuration is present locally and excluded from Git. Auth/session/protected-route code and the profile/RLS migration are implemented. The migration has not been applied, and a real account flow/RLS test still needs to run against the development project. Actual-device PWA checks and font-license verification also remain pending.
+**Phase 1 implementation status:** The active app is single-user and stores only the dated memo in browser local storage. Authentication code was removed from the active tree and remains in Git history. The profile/RLS migration remains private and disconnected. Routine CRUD and video persistence are not implemented. Actual-device PWA checks remain pending.
 
 ## Phase 2. Dates, recurrence, and routine CRUD (priority 1)
 - [ ] `daily_routines`, `recurring_routines`, RLS, uniqueness/migrations (F04, F05)
@@ -68,7 +66,7 @@ All checkboxes below start unchecked. Writing documentation does not mean app de
 - [ ] Upload/replace photo and validate it (F30)
 - [ ] Original pixel logo/entry screen/Start (F35)
 
-**Completion criteria:** Edit save/cancel/failure work; values persist after refresh. Other accounts cannot access the profile. Valid session enters Home; unauthenticated session enters login.
+**Completion criteria:** Account profile editing, if approved with future authentication, persists after refresh and is isolated from other accounts. The current single-user app opens Home directly.
 
 ## Phase 7. Future features (priority 4 / excluded from MVP)
 - [ ] Add captions to videos (F41)
@@ -77,10 +75,17 @@ All checkboxes below start unchecked. Writing documentation does not mean app de
 
 Redesign editing UX/text/file retention/reprocessing costs and implement after approval.
 
+## Deferred: authentication and multi-user backend
+
+- [ ] Approve a secure backend access strategy for the single-user product
+- [ ] Restore email authentication, sessions, protected routes, and profile integration from Git history only after approval
+- [ ] Apply and verify the private profile/RLS migration before any authenticated database access
+- [ ] Keep user videos private and never replace RLS with unrestricted public policies
+
 ## Shared pre-release review
 - [ ] Code: lint, typecheck, unit/integration/E2E, actual successful production build
 - [ ] UX: 320/375/390/430/480px, large text, keyboard/notch, date/status comprehension, modal focus
-- [ ] PWA: iOS Safari home screen and Android install/relaunch, HTTPS, offline/logout
+- [ ] PWA: iOS Safari home screen and Android install/relaunch, HTTPS, offline/local memo behavior
 - [ ] Security: cross-user RLS and storage path attacks, no service keys in client bundle, API validation, signed URL policy, no password logs
 - [ ] Video: codec/aspect ratio/no audio/corruption/15 seconds/playback/merge order, capacity and cost limits
 - [ ] Operations: separate staging/production, migration/backup/rollback, worker failure handling, privacy/account deletion policy, font licenses
@@ -90,7 +95,7 @@ Redesign editing UX/text/file retention/reprocessing costs and implement after a
 ```text
 Read AGENTS.md and all five docs: PRD.md, DESIGN.md, DATABASE.md, ARCHITECTURE.md, and TASKS.md.
 Inspect the existing repository, briefly show a Phase 1 implementation plan, then proceed.
-Preserve the feature priorities and black-and-white retro OS pixel design.
+Preserve feature priorities and the current Y2K mini-homepage, Galmuri, graph-paper design.
 Tell me about any required external service setup. Do not mark features without real integration as complete.
 At the end, report how to run it, changed files, test results, and remaining work.
 ```

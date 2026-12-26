@@ -3,14 +3,18 @@
 All checkboxes below start unchecked. Writing documentation does not mean app development is complete. Keep PRD priorities F01–F43 unchanged. After meeting a phase's completion criteria and reporting test results, proceed to the next phase.
 
 ## Phase 1. App foundation and authentication (priority 1)
-- [ ] Inspect repository/runtime, finalize technology stack, initialize project, lockfile, and lint/typecheck/test/build commands
-- [ ] Mobile app shell, three tabs, Home/Calendar/Profile screen skeletons (F01, F02)
-- [ ] DESIGN tokens, pixel icons, shared buttons/OS modal, obtain legal font files and provide license notice
+- [x] Inspect repository/runtime, finalize technology stack, initialize project, lockfile, and lint/typecheck/test/build commands
+- [x] Mobile app shell, three tabs, Home/Calendar/Profile screen skeletons (F01, F02)
+- [x] DESIGN color tokens, original pixel icons, shared buttons/OS window presentation
+- [ ] Obtain distributable DungGeunMo and Pixel Operator files and provide license notices (system fallbacks are active until verified files are available)
 - [ ] Connect Supabase development environment; email sign-up/login/logout, session persistence, protected routes (F03)
 - [ ] Create initial profiles and default access policies
-- [ ] PWA manifest/service worker, icons, safe areas, install guide, offline shell
+- [x] PWA manifest/service worker, original icons, safe-area layout, install guidance, entry-shell offline fallback
+- [ ] Verify installability and offline behavior on actual iOS and Android devices over HTTPS
 
 **Completion criteria:** Tabs work at 320–480px without horizontal overflow; logout restricts data/protected routes. Verify actual login with a development account. Test installability and network error handling. If there is no external account/key, mark only UI as complete and leave auth/install verification pending.
+
+**Phase 1 implementation status:** The mobile UI and PWA configuration are implemented. Supabase credentials/project are not present, so real authentication, profile creation/RLS, protected-route behavior, and actual-device PWA verification remain pending. The login and sign-up screens report the missing connection and do not simulate success. Font files were not redistributed because their specific file licenses have not been verified.
 
 ## Phase 2. Dates, recurrence, and routine CRUD (priority 1)
 - [ ] `daily_routines`, `recurring_routines`, RLS, uniqueness/migrations (F04, F05)

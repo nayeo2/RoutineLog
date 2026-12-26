@@ -1,6 +1,8 @@
 import { AppShell } from "@/components/app-shell";
+import { requireUser } from "@/lib/supabase/dal";
 
-export default function CalendarPage() {
+export default async function CalendarPage() {
+  await requireUser();
   const today = new Date();
   const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
   const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();

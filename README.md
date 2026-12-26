@@ -15,17 +15,19 @@ copy .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`. The entry and authentication screens are UI only until Supabase is configured. No account, session, upload, or verification result is simulated.
+Open `http://localhost:3000`. Authentication uses Supabase email/password with cookie-backed sessions. Routine data and video verification are not part of this phase.
 
 ## Supabase setup
 
 1. Create a Supabase development project.
 2. Copy the project URL and publishable key into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-3. Set the local app URL as an allowed authentication redirect URL in the Supabase dashboard.
-4. Keep `SUPABASE_SERVICE_ROLE_KEY` out of browser code and local commits. It is not needed for the Phase 1 UI.
-5. Configure a separate development project and keys before adding database policies or testing real accounts.
+3. Set `APP_URL` in `.env.local` and allow `http://localhost:3000/auth/callback` in the Supabase authentication redirect URL list.
+4. Apply `supabase/migrations/20261226000100_initial_profiles.sql` to the development project using the Supabase CLI or SQL Editor. This migration creates the private profile row on Auth user creation and restricts profile reads/updates with RLS.
+5. Keep `SUPABASE_SERVICE_ROLE_KEY` out of browser code and local commits. Phase 1 does not need this key.
 
-Auth routes, profile creation, RLS policies, and protected route behavior are not connected yet. Do not treat the current forms as working authentication.
+The `/home`, `/calendar`, and `/profile` pages verify the signed-in user server-side. Supabase Auth session cookies are refreshed by the Next.js Proxy. New profiles are created by a database trigger. Authentication forms show retry guidance without exposing provider errors or credentials.
+
+The migration is version controlled but is not automatically applied to a Supabase project during build or development-server startup.
 
 ## Fonts
 

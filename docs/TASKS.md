@@ -7,14 +7,17 @@ All checkboxes below start unchecked. Writing documentation does not mean app de
 - [x] Mobile app shell, three tabs, Home/Calendar/Profile screen skeletons (F01, F02)
 - [x] DESIGN color tokens, original pixel icons, shared buttons/OS window presentation
 - [ ] Obtain distributable DungGeunMo and Pixel Operator files and provide license notices (system fallbacks are active until verified files are available)
-- [ ] Connect Supabase development environment; email sign-up/login/logout, session persistence, protected routes (F03)
-- [ ] Create initial profiles and default access policies
+- [x] Implement Supabase email sign-up/login/logout, cookie-backed session refresh, and server-verified protected routes (F03)
+- [x] Verify local Supabase URL/key configuration and Auth health endpoint connectivity without exposing values
+- [ ] Verify sign-up/login/logout with a development account and configured Supabase redirect settings
+- [x] Add the initial profile schema, Auth-user trigger, and owner-only profile RLS migration
+- [ ] Apply the profile migration to the configured development project and verify its RLS behavior
 - [x] PWA manifest/service worker, original icons, safe-area layout, install guidance, entry-shell offline fallback
 - [ ] Verify installability and offline behavior on actual iOS and Android devices over HTTPS
 
 **Completion criteria:** Tabs work at 320–480px without horizontal overflow; logout restricts data/protected routes. Verify actual login with a development account. Test installability and network error handling. If there is no external account/key, mark only UI as complete and leave auth/install verification pending.
 
-**Phase 1 implementation status:** The mobile UI and PWA configuration are implemented. Supabase credentials/project are not present, so real authentication, profile creation/RLS, protected-route behavior, and actual-device PWA verification remain pending. The login and sign-up screens report the missing connection and do not simulate success. Font files were not redistributed because their specific file licenses have not been verified.
+**Phase 1 implementation status:** Supabase configuration is present locally and excluded from Git. Auth/session/protected-route code and the profile/RLS migration are implemented. The migration has not been applied, and a real account flow/RLS test still needs to run against the development project. Actual-device PWA checks and font-license verification also remain pending.
 
 ## Phase 2. Dates, recurrence, and routine CRUD (priority 1)
 - [ ] `daily_routines`, `recurring_routines`, RLS, uniqueness/migrations (F04, F05)

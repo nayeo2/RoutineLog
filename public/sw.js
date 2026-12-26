@@ -1,4 +1,4 @@
-const CACHE_NAME = "routine-log-shell-v1";
+const CACHE_NAME = "routine-log-shell-v2-room-assets";
 const SHELL = ["/", "/icon.svg", "/icon-192.svg", "/icon-512.svg"];
 
 self.addEventListener("install", (event) => {
@@ -17,6 +17,19 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).catch(async () => (await caches.match("/")) || Response.error()));
+    return;
+  }
+  if (url.pathname.startsWith("/room/") && request.destination === "image") {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch {
+        return (await cache.match(request)) || Response.error();
+      }
+    })());
     return;
   }
   if (SHELL.includes(url.pathname)) {

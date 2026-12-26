@@ -6,16 +6,23 @@ All checkboxes below start unchecked. Writing documentation does not mean app de
 - [x] Inspect repository/runtime, finalize technology stack, initialize project, lockfile, and lint/typecheck/test/build commands
 - [x] Mobile app shell, compact Diary/Calendar/Profile tabs, Home/Calendar/Personal Space screens (F01, F02)
 - [x] Y2K graph-paper visual tokens, original pixel details, white diary frames, dotted separators
+- [x] Binder-style diary shell and original layered isometric miniroom as the Home visual identity
+- [x] Keep miniroom base, furniture, decor, character, and speech bubble separately replaceable; no room customization UI
+- [x] Add PNG sprite renderer with independent position, scale, z-index, aspect-ratio preservation, and pixelated rendering; integrate supplied room background, laptop, and character assets
 - [x] Bundle official Galmuri v2.40.4 WOFF2 and include the full SIL OFL 1.1 notice
 - [x] Open Home directly with no active login, registration, logout, session checks, or protected routes
 - [x] Persist the short diary memo in browser local storage by local calendar date
 - [x] Preserve the private profile schema/RLS migration; keep it disconnected from the active single-user UI
 - [x] PWA manifest/service worker, original icons, safe-area layout, install guidance, entry-shell offline fallback
+- [x] Verify Home rendering at 320/375/390/393/430/480px in Chrome after the latest UI changes; capture screenshots and confirm no overflow, 2:1 room aspect ratio, three tabs, and Galmuri loaded
+- [ ] Verify Calendar/Personal Space and actual iOS Safari/Android devices; Safari is unavailable in the current Windows environment
 - [ ] Verify installability and offline behavior on actual iOS and Android devices over HTTPS
 
 **Completion criteria:** Home opens directly; the compact three-tab UI works at 320–480px without horizontal overflow; dated memo text persists locally after reload and is never sent to a server. Verify installability and offline behavior on real devices.
 
-**Phase 1 implementation status:** The active app is single-user and stores only the dated memo in browser local storage. Authentication code was removed from the active tree and remains in Git history. The profile/RLS migration remains private and disconnected. Routine CRUD and video persistence are not implemented. Actual-device PWA checks remain pending.
+**Phase 1 implementation status:** The active app is single-user and stores only the dated memo in browser local storage. Authentication code was removed from the active tree and remains in Git history. The profile/RLS migration remains private and disconnected. Routine CRUD and video persistence are not implemented. The Home screen uses the approved graph-paper and binder direction with an original layered miniroom. Chrome checks confirmed no horizontal overflow at the listed mobile widths; actual-device PWA checks remain pending.
+
+**Deployment note:** Local `main` is ahead of the available `origin/main` ref; UI changes are not on GitHub. A GitHub-connected deployment will continue serving an older revision until an approved push/deploy occurs. The service worker uses network-first navigation, clears older `routine-log-shell-*` caches on activation, and checks `/sw.js` without the browser HTTP cache. Chrome viewport screenshots are saved in `artifacts/mobile-review/`.
 
 ## Phase 2. Dates, recurrence, and routine CRUD (priority 1)
 - [ ] `daily_routines`, `recurring_routines`, RLS, uniqueness/migrations (F04, F05)

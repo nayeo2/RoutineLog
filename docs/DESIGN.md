@@ -2,7 +2,7 @@
 
 ## 1. Direction
 
-Use a minimalist early-2000s Korean mini-homepage mood for a personal routine diary. Treat the supplied reference as visual direction: pastel sky-blue graph paper behind a white diary frame, compact retro menu tabs, pixel details, and familiar Korean web diary dialogs. Create original brand elements and icons; do not reproduce a specific service's screen, logos, copy, or proprietary assets.
+Use a minimalist early-2000s Korean mini-homepage mood for a personal routine diary. Treat the supplied reference as visual direction: pastel sky-blue graph paper behind a white binder-style diary frame, compact retro menu tabs, and a cozy isometric pixel-art miniroom as the main identity. Create original brand elements, room art, character, furniture, and icons; do not reproduce a specific service's screen, logos, copy, or proprietary assets. The reference is a direction for individual visual elements and composition, never a flattened application screenshot.
 
 ### Color tokens
 
@@ -23,8 +23,8 @@ Use black text on the sky-blue accent. Build the graph pattern from thin, low-co
 
 ## 3. Layout
 
-- Mobile first at 320–480px. Center the same narrow app on wider displays with a 460px maximum width.
-- Use a pale sky-blue graph-paper page, a white mini-home frame, and an inset white diary sheet.
+- Mobile first at 320–480px. Center the same diary application on wider displays, with its content frame capped at 880px.
+- Use a pastel sky-blue graph-paper page, a white binder frame with visible ring details, and an inset white diary sheet.
 - Prefer thin solid borders and dotted separators. Small rounded frame corners are acceptable; avoid heavy shadows and large ornamental panels.
 - Keep touch targets at least 44×44 CSS px, preserve top/bottom safe areas, and prevent horizontal overflow.
 - Respect reduced-motion preferences and maintain visible keyboard focus.
@@ -38,6 +38,8 @@ Use black text on the sky-blue accent. Build the graph pattern from thin, low-co
 | Diary frame | White surface with a fine border, short header, dotted dividers, and generous Korean line height |
 | Dialog/window | White, lightly outlined, title strip separated by a dotted line; use for future routine forms and confirmations |
 | Pixel icon | Original small grid artwork with crisp edges; do not trace source-service icons |
+| Miniroom scene | Supplied cozy isometric pixel-art room; central visual identity on Home; preserve the 2:1 background aspect ratio at every viewport |
+| Room layers | Use separate PNG sprites for room background, furniture, decor, character, and speech bubble. Each layer has independent percentage position, width/scale, and z-index. Keep crisp pixel edges with pixelated image rendering. |
 | Local memo | Clearly label that its contents stay in this browser and are not sent to a server |
 | Empty state | Brief Korean explanation without claiming that routine or video features already work |
 
@@ -47,6 +49,8 @@ Use black text on the sky-blue accent. Build the graph pattern from thin, low-co
 
 - The app opens directly to Home at `/`.
 - Show the local date, a Sunday–Saturday week strip, an empty routine area, and a short diary memo.
+- Feature the layered miniroom and original character above the weekly strip. Keep the room non-interactive until room customization is approved.
+- Do not surround the room with an extra card, title, caption, or decorative copy. Keep memo input and local persistence while omitting storage-location copy from the active UI.
 - Store memo text in browser local storage by local calendar date. Do not send it through a network request or cache it in the service worker.
 - Keep the empty routine state clear while routine CRUD remains a later phase.
 
@@ -68,3 +72,7 @@ Use black text on the sky-blue accent. Build the graph pattern from thin, low-co
 - Keep keyboard focus visible and support 200% zoom without clipping Korean text.
 - Review at 320, 375, 390, 430, and 480px, with large text, keyboard, safe areas, and reduced motion.
 - Test Galmuri Korean glyph coverage and line wrapping on real mobile browsers.
+
+## 7. Miniroom asset handoff
+
+The supplied assets are in `public/assets/miniroom/`: `room-base.png` (1774×887 RGB), `laptop.png` (1536×1024 RGBA), and `character.png` (1312×1199 RGBA). The manifest uses each as an independent layer. Additional separate furniture or decor sprites can use tightly cropped PNG RGBA canvases with transparent bounds and no baked-in text. Match the scene's logical pixel grid and upscale artwork only by integer factors with nearest-neighbor resampling. The room background can be opaque. Scene positions, scaling, and z-index belong in the manifest rather than baked into artwork.

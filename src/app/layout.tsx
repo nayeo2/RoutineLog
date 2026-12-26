@@ -1,14 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import "./globals.css";
 import { ServiceWorker } from "@/components/service-worker";
-
-const galmuri = localFont({
-  src: "./fonts/Galmuri14.woff2",
-  display: "swap",
-  variable: "--font-galmuri-local",
-  weight: "400",
-});
 
 export const metadata: Metadata = {
   title: "Routine Log",
@@ -29,7 +21,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ko">
-      <body className={galmuri.variable}>
+      <body className="font-sans">
         <ServiceWorker />
         {children}
       </body>

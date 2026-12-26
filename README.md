@@ -1,6 +1,6 @@
 # Routine Log
 
-Routine Log is a Korean, mobile-first personal routine diary PWA with an early-2000s mini-homepage visual direction.
+Routine Log is a Korean, mobile-first personal routine diary PWA with an early-2000s Korean mini-homepage visual direction. Its Home screen centers an original, layered isometric pixel-art miniroom and character inside a binder-style diary layout.
 
 ## Requirements and local development
 
@@ -23,6 +23,8 @@ The profile schema migration remains available at `supabase/migrations/202612260
 ## Typography and license
 
 The UI uses the official Galmuri v2.40.4 `Galmuri14.woff2` WOFF2 file locally. The upstream copyright notice and full SIL Open Font License 1.1 text are included at `public/licenses/Galmuri-OFL-1.1.txt`.
+
+The miniroom uses the supplied PNG room background, laptop, and character as independent layers. Additional furniture and decor can be added without changing the renderer. Each sprite can be positioned, scaled, and stacked independently; room customization is not implemented. See `docs/DESIGN.md` for the sprite handoff specifications.
 
 Upstream release: <https://github.com/quiple/galmuri/releases/tag/v2.40.4>
 
